@@ -45,7 +45,7 @@ public final class SealingClient {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || player.isSpectator()) return;
-        if (minecraft.options.renderDebug) return;
+        if (minecraft.getDebugOverlay().showDebugScreen()) return;
         if (!SuitLogic.hasMixedSuit(player)) return;
         long capacity = SuitLogic.chestCapacity(player);
         if (capacity <= 0) return;
