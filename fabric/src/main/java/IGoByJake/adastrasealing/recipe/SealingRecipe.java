@@ -7,6 +7,7 @@ import IGoByJake.adastrasealing.SealingLogic;
 import IGoByJake.adastrasealing.SuitLogic;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -15,7 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.UpgradeRecipe;
+import net.minecraft.world.item.crafting.LegacyUpgradeRecipe;
 import net.minecraft.world.level.Level;
 
 /**
@@ -34,7 +35,7 @@ import net.minecraft.world.level.Level;
  * </pre>
  * "seal" is "space" or "insulated". The addition must be worn in the same slot as the armor piece.
  */
-public class SealingRecipe extends UpgradeRecipe {
+public class SealingRecipe extends LegacyUpgradeRecipe {
     private final ResourceLocation id;
     private final Ingredient addition;
     private final SealType seal;
@@ -70,7 +71,7 @@ public class SealingRecipe extends UpgradeRecipe {
     }
 
     @Override
-    public ItemStack assemble(Container container) {
+    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
         ItemStack result = container.getItem(0).copy();
         result.setCount(1);
         SealData.setSeal(result, seal);
@@ -85,7 +86,7 @@ public class SealingRecipe extends UpgradeRecipe {
     }
 
     @Override
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return ItemStack.EMPTY;
     }
 

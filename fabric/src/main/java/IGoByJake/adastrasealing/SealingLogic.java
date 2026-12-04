@@ -1,6 +1,7 @@
 package IGoByJake.adastrasealing;
 
 import earth.terrarium.ad_astra.common.util.OxygenUtils;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -41,7 +42,7 @@ public final class SealingLogic {
 
     /** Insulated suits take no fire or lava damage, like Ad Astra's netherite space suit. */
     public static boolean blocksDamage(LivingEntity entity, DamageSource source) {
-        if (!source.isFire()) return false;
+        if (!source.is(DamageTypeTags.IS_FIRE)) return false;
         if (!SealingConfig.insulatedFireImmunity()) return false;
         if (!SuitLogic.isFireImmune(entity)) return false;
         entity.clearFire();

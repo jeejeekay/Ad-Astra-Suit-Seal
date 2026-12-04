@@ -59,8 +59,8 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
   `#adastra_sealing:cannot_be_sealed` (armor that can't be sealed; empty by default).
 - Stored in item NBT under `AdAstraSealing` (`Seal`, `Oxygen`, `CapacityBonus`).
 
-## On 1.19.3
-- The smithing table has no template slot before 1.20, so sealing is armor + the matching suit piece, and a Capacity
+## On 1.19.4
+- The smithing table has no template slot before 1.20 (1.19.4 only has it behind the experimental 1.20 toggle), so sealing is armor + the matching suit piece, and a Capacity
   Upgrade is a sealed chest piece + a tank. There are no template items, chest loot or copying recipes.
 - Ad Astra's own suits have a fixed tank size here, so Capacity Upgrades only go on sealed chest pieces.
 - Ad Astra has no events before 1.20; a mixin on its `ModUtils.armourIsOxygenated / armourIsFreezeResistant /
@@ -68,7 +68,7 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
 - No JEI pages.
 
 ## Building
-This branch is Minecraft 1.19.3. Each Minecraft version is its own branch, `mc/<version>` (like Rose Gold Equipment), with
+This branch is Minecraft 1.19.4. Each Minecraft version is its own branch, `mc/<version>` (like Rose Gold Equipment), with
 one project per loader: `forge/` (Forge) and `fabric/` (Fabric). Build one with `gradlew build` inside its folder
 (Java 17); the jar lands in that folder's `build/libs`. Ad Astra and its libraries are downloaded from Modrinth during the
 build (the `*_modrinth_id` lines in `gradle.properties`).

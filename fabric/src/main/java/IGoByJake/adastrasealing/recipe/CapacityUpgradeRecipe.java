@@ -5,6 +5,7 @@ import IGoByJake.adastrasealing.SealData;
 import IGoByJake.adastrasealing.SealingConfig;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -12,7 +13,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.UpgradeRecipe;
+import net.minecraft.world.item.crafting.LegacyUpgradeRecipe;
 import net.minecraft.world.level.Level;
 
 /**
@@ -29,7 +30,7 @@ import net.minecraft.world.level.Level;
  * </pre>
  * "amount" is the capacity added and "max_capacity" the tank size this upgrade stops at, both in millibuckets.
  */
-public class CapacityUpgradeRecipe extends UpgradeRecipe {
+public class CapacityUpgradeRecipe extends LegacyUpgradeRecipe {
     private final ResourceLocation id;
     private final Ingredient addition;
     private final int amount;
@@ -54,7 +55,7 @@ public class CapacityUpgradeRecipe extends UpgradeRecipe {
     }
 
     @Override
-    public ItemStack assemble(Container container) {
+    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
         return upgrade(container.getItem(0));
     }
 
@@ -71,7 +72,7 @@ public class CapacityUpgradeRecipe extends UpgradeRecipe {
     }
 
     @Override
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return ItemStack.EMPTY;
     }
 

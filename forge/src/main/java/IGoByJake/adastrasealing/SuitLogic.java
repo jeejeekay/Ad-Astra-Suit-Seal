@@ -42,7 +42,7 @@ public final class SuitLogic {
 
     /** Chestplates and Elytras: the pieces that carry the oxygen tank. */
     public static boolean isChestItem(Item item) {
-        if (item instanceof ArmorItem armor) return armor.getSlot() == EquipmentSlot.CHEST;
+        if (item instanceof ArmorItem armor) return armor.getEquipmentSlot() == EquipmentSlot.CHEST;
         return item instanceof ElytraItem;
     }
 
