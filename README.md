@@ -60,9 +60,11 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
 - Stored in item NBT under `AdAstraSealing` (`Seal`, `Oxygen`, `CapacityBonus`).
 
 ## Building
-Each Minecraft version is its own branch, `mc/<version>` (like Rose Gold Equipment). On Jake's PC every branch is cloned into
-`Desktop\MODS\Minecraft\AdAstraSealing\<version>` and built with `build.ps1` there, which copies the compile-only
-jars from `AdAstraSealing\deps\<version>-<loader>` into `libs/` and puts the finished jar in `AdAstraSealing\jars`.
+This branch is Minecraft 1.21.1. Each Minecraft version is its own branch, `mc/<version>` (like Rose Gold Equipment), with
+one project per loader: `neoforge/` (NeoForge) and `fabric/` (Fabric). Build one with `gradlew build` inside its folder
+(Java 21); the jar lands in that folder's `build/libs`. Ad Astra and its libraries are downloaded from Modrinth during the
+build (the `*_modrinth_id` lines in `gradle.properties`).
 
-By hand: copy the three jars listed in `libs/README.md` into `libs/`, then `gradlew build` with Java 17 (JEI's API is
-downloaded from maven.blamejared.com).
+GitHub builds every loader on each push (Actions tab; the jars are under each run's Artifacts). On Jake's PC every
+branch is cloned into `Desktop\MODS\Minecraft\AdAstraSealing\<version>` and `build.ps1` there builds them all into
+`AdAstraSealing\jars`.
