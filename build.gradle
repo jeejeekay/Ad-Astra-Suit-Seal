@@ -46,14 +46,11 @@ repositories {
     // JEI (compile only; the sealing and upgrade pages load only when JEI is installed)
     maven { url = "https://maven.blamejared.com/" }
     // Ad Astra, Botarium and Resourceful Lib, downloaded from Modrinth so the build also works on GitHub.
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = 'Modrinth'
-                url = 'https://api.modrinth.com/maven'
-            }
-        }
-        filter {
+    // (A plain content filter, not exclusiveContent: ForgeGradle serves its remapped copies under the same group.)
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
             includeGroup 'maven.modrinth'
         }
     }
