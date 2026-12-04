@@ -3,14 +3,13 @@ package IGoByJake.adastrasealing.recipe;
 import IGoByJake.adastrasealing.AdAstraSealing;
 import IGoByJake.adastrasealing.SealData;
 import IGoByJake.adastrasealing.SealingConfig;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.util.ExtraCodecs;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
 import earth.terrarium.botarium.common.fluid.FluidConstants;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -37,14 +36,12 @@ import net.minecraft.world.level.Level;
  * "amount" is the capacity added and "max_capacity" the tank size this upgrade stops at, both in millibuckets.
  */
 public class CapacityUpgradeRecipe implements SmithingRecipe {
-    private final ResourceLocation id;
     private final Ingredient template;
     private final Ingredient addition;
     private final int amount;
     private final int maxCapacity;
 
-    public CapacityUpgradeRecipe(ResourceLocation id, Ingredient template, Ingredient addition, int amount, int maxCapacity) {
-        this.id = id;
+    public CapacityUpgradeRecipe(Ingredient template, Ingredient addition, int amount, int maxCapacity) {
         this.template = template;
         this.addition = addition;
         this.amount = amount;
@@ -127,36 +124,31 @@ public class CapacityUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return AdAstraSealing.CAPACITY_UPGRADE_SERIALIZER.get();
     }
 
     public static class Serializer implements RecipeSerializer<CapacityUpgradeRecipe> {
+        private static final Codec<CapacityUpgradeRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Ingredient.CODEC_NONEMPTY.fieldOf("template").forGetter(r -> r.template),
+                Ingredient.CODEC_NONEMPTY.fieldOf("addition").forGetter(r -> r.addition),
+                ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(r -> r.amount),
+                // Leave it out to only stop at the config's maxCapacity.
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("max_capacity", Integer.MAX_VALUE).forGetter(r -> r.maxCapacity)
+        ).apply(instance, CapacityUpgradeRecipe::new));
+
         @Override
-        public CapacityUpgradeRecipe fromJson(ResourceLocation id, JsonObject json) {
-            Ingredient template = Ingredient.fromJson(json.get("template"));
-            Ingredient addition = Ingredient.fromJson(json.get("addition"));
-            int amount = GsonHelper.getAsInt(json, "amount");
-            if (amount <= 0) {
-                throw new JsonSyntaxException("'amount' must be more than 0");
-            }
-            // Leave it out to only stop at the config's maxCapacity.
-            int maxCapacity = GsonHelper.getAsInt(json, "max_capacity", Integer.MAX_VALUE);
-            return new CapacityUpgradeRecipe(id, template, addition, amount, maxCapacity);
+        public Codec<CapacityUpgradeRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public CapacityUpgradeRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+        public CapacityUpgradeRecipe fromNetwork(FriendlyByteBuf buffer) {
             Ingredient template = Ingredient.fromNetwork(buffer);
             Ingredient addition = Ingredient.fromNetwork(buffer);
             int amount = buffer.readVarInt();
             int maxCapacity = buffer.readVarInt();
-            return new CapacityUpgradeRecipe(id, template, addition, amount, maxCapacity);
+            return new CapacityUpgradeRecipe(template, addition, amount, maxCapacity);
         }
 
         @Override

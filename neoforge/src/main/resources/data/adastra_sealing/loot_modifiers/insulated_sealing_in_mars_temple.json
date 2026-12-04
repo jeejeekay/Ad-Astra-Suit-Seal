@@ -1,0 +1,14 @@
+{
+  "type": "adastra_sealing:add_item",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "ad_astra:chests/temple/mars/temple"
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.2
+    }
+  ],
+  "item": "adastra_sealing:insulated_suit_sealing_template"
+}

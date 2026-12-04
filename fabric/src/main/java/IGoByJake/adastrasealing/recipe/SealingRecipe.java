@@ -5,12 +5,11 @@ import IGoByJake.adastrasealing.SealData;
 import IGoByJake.adastrasealing.SealType;
 import IGoByJake.adastrasealing.SealingLogic;
 import IGoByJake.adastrasealing.SuitLogic;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -36,13 +35,11 @@ import net.minecraft.world.level.Level;
  * "seal" is "space" or "insulated". The addition must be worn in the same slot as the armor piece.
  */
 public class SealingRecipe implements SmithingRecipe {
-    private final ResourceLocation id;
     private final Ingredient template;
     private final Ingredient addition;
     private final SealType seal;
 
-    public SealingRecipe(ResourceLocation id, Ingredient template, Ingredient addition, SealType seal) {
-        this.id = id;
+    public SealingRecipe(Ingredient template, Ingredient addition, SealType seal) {
         this.template = template;
         this.addition = addition;
         this.seal = seal;
@@ -117,34 +114,35 @@ public class SealingRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ResourceLocation getId() {
-        return id;
-    }
-
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return AdAstraSealing.SEALING_SERIALIZER.get();
     }
 
     public static class Serializer implements RecipeSerializer<SealingRecipe> {
+        /** "seal" is "space" or "insulated". */
+        private static final Codec<SealType> SEAL = Codec.STRING.comapFlatMap(name -> {
+            SealType seal = SealType.byId(name);
+            return seal.isSealed() ? DataResult.success(seal)
+                    : DataResult.error(() -> "Unknown seal '" + name + "', expected 'space' or 'insulated'");
+        }, SealType::id);
+
+        private static final Codec<SealingRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Ingredient.CODEC_NONEMPTY.fieldOf("template").forGetter(r -> r.template),
+                Ingredient.CODEC_NONEMPTY.fieldOf("addition").forGetter(r -> r.addition),
+                SEAL.fieldOf("seal").forGetter(r -> r.seal)
+        ).apply(instance, SealingRecipe::new));
+
         @Override
-        public SealingRecipe fromJson(ResourceLocation id, JsonObject json) {
-            Ingredient template = Ingredient.fromJson(json.get("template"));
-            Ingredient addition = Ingredient.fromJson(json.get("addition"));
-            String sealName = GsonHelper.getAsString(json, "seal");
-            SealType seal = SealType.byId(sealName);
-            if (!seal.isSealed()) {
-                throw new JsonSyntaxException("Unknown seal '" + sealName + "', expected 'space' or 'insulated'");
-            }
-            return new SealingRecipe(id, template, addition, seal);
+        public Codec<SealingRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public SealingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+        public SealingRecipe fromNetwork(FriendlyByteBuf buffer) {
             Ingredient template = Ingredient.fromNetwork(buffer);
             Ingredient addition = Ingredient.fromNetwork(buffer);
             SealType seal = buffer.readEnum(SealType.class);
-            return new SealingRecipe(id, template, addition, seal);
+            return new SealingRecipe(template, addition, seal);
         }
 
         @Override

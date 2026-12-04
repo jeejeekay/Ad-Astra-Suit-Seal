@@ -31,8 +31,8 @@
     "fabric-api": "*",
     "minecraft": "~${minecraft_version}",
     "java": ">=17",
-    "ad_astra": ">=1.15.0",
-    "botarium": ">=2.3.0",
+    "ad_astra": ">=1.16.0",
+    "botarium": ">=3.0.0",
     "resourcefullib": "*"
   }
 }

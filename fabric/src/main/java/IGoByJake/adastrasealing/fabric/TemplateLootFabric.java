@@ -66,7 +66,7 @@ public final class TemplateLootFabric {
                 for (JsonElement element : json.getAsJsonArray("conditions")) {
                     JsonObject condition = element.getAsJsonObject();
                     String type = condition.get("condition").getAsString();
-                    if (type.equals("forge:loot_table_id")) table = new ResourceLocation(condition.get("loot_table_id").getAsString());
+                    if (type.endsWith(":loot_table_id")) table = new ResourceLocation(condition.get("loot_table_id").getAsString());
                     else if (type.equals("minecraft:random_chance")) chance = condition.get("chance").getAsFloat();
                 }
                 Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(json.get("item").getAsString()));

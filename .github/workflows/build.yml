@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - project: forge
+          - project: neoforge
             java: 17
           - project: fabric
             java: 17
