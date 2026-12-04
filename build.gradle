@@ -1,102 +1,47 @@
 plugins {
-    id 'eclipse'
-    id 'idea'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id "architectury-plugin" version "3.4-SNAPSHOT"
+    id "dev.architectury.loom" version "1.4-SNAPSHOT" apply false
+    id "com.github.johnrengelman.shadow" version "8.1.1" apply false
 }
 
-version = mod_version
-group = mod_group_id
-
-base {
-    archivesName = mod_id
+architectury {
+    minecraft = rootProject.minecraft_version
 }
 
-// Mojang ships Java 17 to end users in 1.18+, so the mod targets Java 17.
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+subprojects {
+    apply plugin: "dev.architectury.loom"
 
-println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
-minecraft {
-    mappings channel: mapping_channel, version: mapping_version
+    loom {
+        silentMojangMappingsLicense()
+    }
 
-    copyIdeResources = true
-
-    runs {
-        configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                }
-            }
+    repositories {
+        // Ad Astra, Botarium and Resourceful Lib jars for this loader (common uses the Fabric ones). See libs/README.md.
+        flatDir {
+            dirs rootProject.file("libs/${project.name == 'common' ? 'fabric' : project.name}")
         }
+        maven { url = "https://maven.blamejared.com/" }
+        maven { url = "https://maven.fabricmc.net/" }
+    }
 
-        client {
-        }
-
-        server {
-            args '--nogui'
-        }
+    dependencies {
+        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+        mappings loom.officialMojangMappings()
     }
 }
 
-repositories {
-    // JEI (compile only; the sealing and upgrade pages load only when JEI is installed)
-    maven { url = "https://maven.blamejared.com/" }
-    // Ad Astra, Botarium and Resourceful Lib jars copied from a mods folder. See libs/README.md.
-    flatDir {
-        dir 'libs'
+allprojects {
+    apply plugin: "java"
+    apply plugin: "architectury-plugin"
+
+    base {
+        archivesName = "${rootProject.mod_id}-${project.name}-${rootProject.minecraft_version}"
     }
-}
+    version = rootProject.mod_version
+    group = rootProject.maven_group
 
-dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-
-    // Compile only: the player's game supplies the real mods. The group ("blank") is ignored for flatDir jars.
-    compileOnly fg.deobf("blank:ad_astra-forge-${minecraft_version}:${ad_astra_version}")
-    compileOnly fg.deobf("blank:botarium-forge-${minecraft_version}:${botarium_version}")
-    compileOnly fg.deobf("blank:resourcefullib-forge-${minecraft_version}:${resourcefullib_version}")
-
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-}
-
-tasks.named('processResources', ProcessResources).configure {
-    var replaceProperties = [
-            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
-            forge_version: forge_version, forge_version_range: forge_version_range,
-            loader_version_range: loader_version_range,
-            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
-            mod_authors: mod_authors, mod_description: mod_description,
-    ]
-    inputs.properties replaceProperties
-
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
-        expand replaceProperties + [project: project]
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = "UTF-8"
+        options.release = 17
     }
-}
-
-tasks.named('jar', Jar).configure {
-    manifest {
-        attributes([
-                'Specification-Title'     : mod_id,
-                'Specification-Vendor'    : mod_authors,
-                'Specification-Version'   : '1',
-                'Implementation-Title'    : project.name,
-                'Implementation-Version'  : project.jar.archiveVersion,
-                'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                // The one mixin (bigger oxygen tank on upgraded Ad Astra suits) targets Ad Astra's own,
-                // un-obfuscated method, so it needs no refmap and no Mixin Gradle plugin.
-                'MixinConfigs'            : "${mod_id}.mixins.json"
-        ])
-    }
-
-    finalizedBy 'reobfJar'
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
 }

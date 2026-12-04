@@ -1,0 +1,62 @@
+plugins {
+    id "com.github.johnrengelman.shadow"
+}
+
+architectury {
+    platformSetupLoomIde()
+    forge()
+}
+
+loom {
+    forge {
+        mixinConfig "adastra_sealing.mixins.json"
+    }
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
+}
+
+dependencies {
+    forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}"
+
+    modCompileOnly "blank:ad_astra-forge-${rootProject.minecraft_version}:${rootProject.ad_astra_version}"
+    modCompileOnly "blank:botarium-forge-${rootProject.minecraft_version}:${rootProject.botarium_version}"
+    modCompileOnly "blank:resourcefullib-forge-${rootProject.minecraft_version}:${rootProject.resourcefullib_version}"
+    modCompileOnly "mezz.jei:jei-${rootProject.minecraft_version}-common-api:${rootProject.jei_version}"
+    modCompileOnly "mezz.jei:jei-${rootProject.minecraft_version}-forge-api:${rootProject.jei_version}"
+
+    common(project(path: ":common", configuration: "namedElements")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive false }
+}
+
+processResources {
+    def props = [version: project.version, mod_id: rootProject.mod_id, mod_name: rootProject.mod_name,
+                 mod_authors: rootProject.mod_authors, mod_license: rootProject.mod_license,
+                 mod_description: rootProject.mod_description, minecraft_version: rootProject.minecraft_version]
+    inputs.properties props
+    filesMatching("META-INF/mods.toml") {
+        expand props
+    }
+}
+
+shadowJar {
+    exclude "fabric.mod.json"
+    exclude "architectury.common.json"
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = "dev-shadow"
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier = null
+}
+
+jar {
+    archiveClassifier = "dev"
+}

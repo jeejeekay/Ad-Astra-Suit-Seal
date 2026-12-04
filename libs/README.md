@@ -1,12 +1,9 @@
 # libs
 
-Mod jars this mod compiles against (compile only; the game supplies the real mods at runtime).
-They are not committed. Copy these three files here from a 1.20.1 Forge `mods` folder:
+Mod jars this mod compiles against (compile only; the game supplies the real mods at runtime). Not committed.
+`build-sealing.ps1` fills these folders from `Forge Modding\AdAstraSealingLibs\<mc>-<loader>`:
 
-| File | Mod |
-|---|---|
-| `ad_astra-forge-1.20.1-1.15.21.jar` | Ad Astra |
-| `botarium-forge-1.20.1-2.3.4.jar` | Botarium (Ad Astra's library) |
-| `resourcefullib-forge-1.20.1-2.1.29.jar` | Resourceful Lib (Ad Astra's library) |
+- `libs/forge` (or `libs/neoforge`): Ad Astra, Botarium and Resourceful Lib for that loader
+- `libs/fabric`: the same three for Fabric (the common module compiles against these too)
 
-If you use other versions, change the three `*_version` lines in `gradle.properties` to match the file names.
+The file names must match the versions in `gradle.properties` (`blank:<name>:<version>` → `<name>-<version>.jar`).
