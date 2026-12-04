@@ -4,7 +4,7 @@
   "package": "IGoByJake.adastrasealing.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "SpaceSuitItemMixin"
+    "ModUtilsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

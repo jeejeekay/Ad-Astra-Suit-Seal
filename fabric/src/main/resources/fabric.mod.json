@@ -16,9 +16,6 @@
     ],
     "client": [
       "IGoByJake.adastrasealing.fabric.AdAstraSealingFabricClient"
-    ],
-    "jei_mod_plugin": [
-      "IGoByJake.adastrasealing.compat.jei.SealingJeiPlugin"
     ]
   },
   "mixins": [
@@ -27,12 +24,11 @@
     "adastra_sealing-fabric-optional.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.15.0",
+    "fabricloader": ">=0.14.0",
     "fabric-api": "*",
     "minecraft": "~${minecraft_version}",
     "java": ">=17",
-    "ad_astra": ">=1.15.0",
-    "botarium": ">=2.3.0",
-    "resourcefullib": "*"
+    "ad_astra": ">=1.12.0 <1.13",
+    "botarium": "*"
   }
 }

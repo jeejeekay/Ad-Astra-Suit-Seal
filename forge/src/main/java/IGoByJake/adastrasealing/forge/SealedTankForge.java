@@ -1,9 +1,11 @@
-package IGoByJake.adastrasealing;
+package IGoByJake.adastrasealing.forge;
+
+import IGoByJake.adastrasealing.AdAstraSealing;
+import IGoByJake.adastrasealing.Oxygen;
+import IGoByJake.adastrasealing.SealData;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -13,7 +15,6 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,27 +25,22 @@ import org.jetbrains.annotations.Nullable;
  * gas tanks fill a sealed chestplate exactly the way they fill a real suit. The tank only exists while the item is
  * sealed, and it reads and writes the item's NBT directly, so copies of the stack never go stale.
  */
-public class SealedTank implements ICapabilityProvider, IFluidHandlerItem {
+public class SealedTankForge implements ICapabilityProvider, IFluidHandlerItem {
     public static final ResourceLocation ID = new ResourceLocation(AdAstraSealing.MODID, "oxygen_tank");
-    public static final ResourceLocation OXYGEN_ID = new ResourceLocation("ad_astra", "oxygen");
-    public static final TagKey<Fluid> OXYGEN_TAG = TagKey.create(Registries.FLUID, OXYGEN_ID);
-
     private final ItemStack stack;
     private final LazyOptional<IFluidHandlerItem> handler = LazyOptional.of(() -> this);
 
-    public SealedTank(ItemStack stack) {
+    public SealedTankForge(ItemStack stack) {
         this.stack = stack;
     }
 
     /** Ad Astra's oxygen fluid, or empty if it is somehow missing. */
     public static Fluid oxygenFluid() {
-        Fluid fluid = ForgeRegistries.FLUIDS.getValue(OXYGEN_ID);
-        return fluid == null ? Fluids.EMPTY : fluid;
+        return Oxygen.fluid();
     }
 
-    @SuppressWarnings("deprecation")
     public static boolean isOxygen(FluidStack fluid) {
-        return !fluid.isEmpty() && fluid.getFluid().is(OXYGEN_TAG);
+        return !fluid.isEmpty() && Oxygen.is(fluid.getFluid());
     }
 
     @Override

@@ -1,7 +1,7 @@
 package IGoByJake.adastrasealing.fabric.mixin;
 
 import IGoByJake.adastrasealing.SealingLogic;
-import earth.terrarium.adastra.common.entities.mob.SulfurCreeper;
+import earth.terrarium.ad_astra.common.entity.mob.SulfurCreeper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;

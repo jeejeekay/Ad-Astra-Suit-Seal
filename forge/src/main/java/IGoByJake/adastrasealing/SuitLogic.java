@@ -1,12 +1,14 @@
 package IGoByJake.adastrasealing;
 
-import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
-import net.minecraft.core.registries.Registries;
+import earth.terrarium.ad_astra.common.item.armor.NetheriteSpaceSuit;
+import earth.terrarium.ad_astra.common.item.armor.SpaceSuit;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Equipable;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -14,28 +16,23 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 /**
- * Decides when a mix of sealed pieces and real Ad Astra suit pieces counts as a suit.
- * <p>
- * A set made only of real Ad Astra pieces is always left to Ad Astra; this class only steps in once at least one
- * piece is sealed. The weakest piece decides: one piece without heat protection means no heat protection.
+ * Which armor counts as a space suit. A "mixed suit" is all four armor slots filled with sealed pieces or real Ad Astra
+ * suit pieces, at least one of them sealed (a full real suit is Ad Astra's business).
  */
 public final class SuitLogic {
-    public static final TagKey<Item> SPACE_SUITS = adAstraTag("space_suit_items");
-    public static final TagKey<Item> NETHERITE_SPACE_SUITS = adAstraTag("netherite_space_suit_items");
-    public static final TagKey<Item> FREEZE_RESISTANT = adAstraTag("freeze_resistant_armor");
-    public static final TagKey<Item> HEAT_RESISTANT = adAstraTag("heat_resistant_armor");
-    /** Items a pack maker never wants sealed. Empty by default. */
+    public static final TagKey<Item> FREEZE_RESISTANT = adAstraTag("freeze_resistant");
+    public static final TagKey<Item> HEAT_RESISTANT = adAstraTag("heat_resistant");
     public static final TagKey<Item> CANNOT_BE_SEALED =
-            TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
+            TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
 
     private SuitLogic() {
     }
 
     private static TagKey<Item> adAstraTag(String name) {
-        return TagKey.create(Registries.ITEM, new ResourceLocation("ad_astra", name));
+        return TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("ad_astra", name));
     }
 
-    /** The armor slot an item is worn in, or null if it is not worn as armor. */
+    /** The armor slot an item is worn in, or null for anything that isn't armor (or an Elytra). */
     @Nullable
     public static EquipmentSlot armorSlot(ItemStack stack) {
         if (stack.isEmpty()) return null;
@@ -43,17 +40,14 @@ public final class SuitLogic {
         return slot.getType() == EquipmentSlot.Type.ARMOR ? slot : null;
     }
 
-    /** Chest items get the oxygen tank. Checked on the item alone so it is safe while a stack is still being built. */
+    /** Chestplates and Elytras: the pieces that carry the oxygen tank. */
     public static boolean isChestItem(Item item) {
-        return item instanceof Equipable equipable && equipable.getEquipmentSlot() == EquipmentSlot.CHEST;
+        if (item instanceof ArmorItem armor) return armor.getSlot() == EquipmentSlot.CHEST;
+        return item instanceof ElytraItem;
     }
 
-    /**
-     * Pieces Ad Astra already counts as a suit are never sealed: Ad Astra's own suits, and anything a pack adds to
-     * Ad Astra's suit tags (e.g. Quicreate's hazheat suit).
-     */
     public static boolean isRealSuitPiece(ItemStack stack) {
-        return stack.getItem() instanceof SpaceSuitItem || stack.is(SPACE_SUITS);
+        return stack.getItem() instanceof SpaceSuit;
     }
 
     private static boolean allArmor(LivingEntity entity, Predicate<ItemStack> test) {
@@ -70,52 +64,41 @@ public final class SuitLogic {
         return false;
     }
 
-    /** At least one sealed piece, and every armor slot holds a sealed piece or a real suit piece. */
     public static boolean hasMixedSuit(LivingEntity entity) {
-        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || s.is(SPACE_SUITS));
+        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || isRealSuitPiece(s));
     }
 
     /** Oxygen the worn chest piece holds right now, in millibuckets: a sealed tank or a real suit's tank. */
     public static long chestOxygen(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (SealData.hasTank(chest)) return SealData.getOxygen(chest);
-        if (chest.getItem() instanceof SpaceSuitItem suit) {
-            return suit.getFluidContainer(chest).getFirstFluid().getFluidAmount();
-        }
-        return 0;
+        return SuitTank.amount(chest);
     }
 
-    /** Capacity of the worn chest piece's tank, in millibuckets. */
     public static long chestCapacity(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (SealData.hasTank(chest)) return SealData.getCapacity(chest);
-        if (chest.getItem() instanceof SpaceSuitItem suit) {
-            return suit.getFluidContainer(chest).getTankCapacity(0);
-        }
-        return 0;
+        return SuitTank.capacity(chest);
     }
 
-    /** True when a mixed suit is keeping the wearer breathing, so Ad Astra's suffocation must not run. */
+    /** A mixed suit with oxygen in its chest piece. */
     public static boolean suppliesOxygen(LivingEntity entity) {
-        if (!hasMixedSuit(entity)) return false;
-        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        if (SealData.hasTank(chest)) return SealData.getOxygen(chest) > 0;
-        // A real suit on the chest with sealed pieces around it: same "more than 1 mB" rule Ad Astra uses.
-        return chestOxygen(entity) > 1;
+        return hasMixedSuit(entity) && chestOxygen(entity) > 0;
     }
 
+    /** Space suits keep out the cold: sealed pieces, real suit pieces, or anything Ad Astra tags freeze resistant. */
     public static boolean protectsFromCold(LivingEntity entity) {
-        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || s.is(FREEZE_RESISTANT));
+        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || isRealSuitPiece(s) || s.is(FREEZE_RESISTANT));
     }
 
+    /** Only Insulated sealing, netherite space suit pieces or Ad Astra's heat resistant tag keep out Venus's heat. */
     public static boolean protectsFromHeat(LivingEntity entity) {
-        return wearsAnySealed(entity)
-                && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat() || s.is(HEAT_RESISTANT));
+        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat()
+                || s.getItem() instanceof NetheriteSpaceSuit || s.is(HEAT_RESISTANT));
     }
 
-    /** Ad Astra makes a full netherite space suit immune to fire; insulated sealing matches it. */
     public static boolean isFireImmune(LivingEntity entity) {
-        return wearsAnySealed(entity)
-                && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat() || s.is(NETHERITE_SPACE_SUITS));
+        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat()
+                || s.getItem() instanceof NetheriteSpaceSuit);
     }
 }
