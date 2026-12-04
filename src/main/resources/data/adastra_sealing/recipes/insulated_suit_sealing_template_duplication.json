@@ -2,20 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
+    "S": {
+      "tag": "ad_astra:steel_ingots"
     },
     "T": {
       "item": "adastra_sealing:insulated_suit_sealing_template"
-    },
-    "B": {
-      "item": "ad_astra:ostrum_block"
     }
   },
   "pattern": [
-    "DTD",
-    "DBD",
-    "DDD"
+    "SSS",
+    "STS",
+    "SSS"
   ],
   "result": {
     "item": "adastra_sealing:insulated_suit_sealing_template",

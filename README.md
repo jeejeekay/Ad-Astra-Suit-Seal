@@ -29,8 +29,8 @@ and any capacity upgrades are gone, and the template and suit piece are not refu
 ## Getting the templates
 - Found in Ad Astra's chests: Space Suit Sealing in Moon dungeons and the Moon village blacksmith, Insulated Suit
   Sealing and Capacity Upgrade in the Mars temple (Capacity Upgrade also in large Moon dungeons).
-- Copied like vanilla templates: 7 diamonds + the template + a steel / ostrum / desh block = 2 templates.
-- Also craftable (placeholder recipes).
+- Copied like vanilla templates: the template surrounded by 8 steel ingots = 2 templates. There is no recipe to make
+  one from scratch; the first of each comes from a chest.
 
 ## Recipe viewers
 JEI shows sealing and capacity upgrades in its Smithing tab, plus an info page on each template. EMI and REI read
