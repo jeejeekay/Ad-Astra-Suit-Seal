@@ -60,4 +60,9 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
 - Stored in item NBT under `AdAstraSealing` (`Seal`, `Oxygen`, `CapacityBonus`).
 
 ## Building
-Copy the three jars listed in `libs/README.md` into `libs/`, then `gradlew build` with Java 17 (JEI's API is downloaded from maven.blamejared.com).
+Each Minecraft version is its own branch, `mc/<version>` (like Rose Gold Equipment). On Jake's PC every branch is cloned into
+`Desktop\MODS\Minecraft\AdAstraSealing\<version>` and built with `build.ps1` there, which copies the compile-only
+jars from `AdAstraSealing\deps\<version>-<loader>` into `libs/` and puts the finished jar in `AdAstraSealing\jars`.
+
+By hand: copy the three jars listed in `libs/README.md` into `libs/`, then `gradlew build` with Java 17 (JEI's API is
+downloaded from maven.blamejared.com).
