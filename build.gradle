@@ -43,6 +43,8 @@ minecraft {
 }
 
 repositories {
+    // JEI (compile only; the sealing and upgrade pages load only when JEI is installed)
+    maven { url = "https://maven.blamejared.com/" }
     // Ad Astra, Botarium and Resourceful Lib jars copied from a mods folder. See libs/README.md.
     flatDir {
         dir 'libs'
@@ -56,6 +58,9 @@ dependencies {
     compileOnly fg.deobf("blank:ad_astra-forge-${minecraft_version}:${ad_astra_version}")
     compileOnly fg.deobf("blank:botarium-forge-${minecraft_version}:${botarium_version}")
     compileOnly fg.deobf("blank:resourcefullib-forge-${minecraft_version}:${resourcefullib_version}")
+
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
 }
 
 tasks.named('processResources', ProcessResources).configure {

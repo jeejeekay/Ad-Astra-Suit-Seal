@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "T": {
+      "item": "adastra_sealing:capacity_upgrade_template"
+    },
+    "B": {
+      "item": "ad_astra:desh_block"
+    }
+  },
+  "pattern": [
+    "DTD",
+    "DBD",
+    "DDD"
+  ],
+  "result": {
+    "item": "adastra_sealing:capacity_upgrade_template",
+    "count": 2
+  }
+}

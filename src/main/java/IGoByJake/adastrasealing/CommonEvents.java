@@ -1,7 +1,12 @@
 package IGoByJake.adastrasealing;
 
 import earth.terrarium.adastra.api.systems.OxygenApi;
+import earth.terrarium.adastra.common.entities.mob.SulfurCreeper;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
+import earth.terrarium.botarium.common.fluid.FluidConstants;
+import earth.terrarium.botarium.common.fluid.base.FluidContainer;
+import earth.terrarium.botarium.common.item.ItemStackHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,6 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.GrindstoneEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -71,5 +78,59 @@ public final class CommonEvents {
         if (!SuitLogic.isFireImmune(entity)) return;
         entity.setRemainingFireTicks(0);
         event.setCanceled(true);
+    }
+
+    /**
+     * Ad Astra's Sulfur Creeper punctures space suits: its explosion takes oxygen out of the chest tank of every player
+     * it hits who wears a full suit (SulfurCreeper.explodeCreeper). Ad Astra only checks all-real suits, so this does the
+     * same for suits that include sealed pieces. The amount copies Ad Astra's formula, which works out to 875 mB
+     * (it measures the player's distance to themselves, so it is always 7 x 125 mB).
+     */
+    @SubscribeEvent
+    public static void onExplosion(ExplosionEvent.Detonate event) {
+        if (event.getLevel().isClientSide()) return;
+        if (!(event.getExplosion().getExploder() instanceof SulfurCreeper)) return;
+        for (Entity hit : event.getAffectedEntities()) {
+            if (!(hit instanceof Player player)) continue;
+            if (player.isSpectator() || (player.isCreative() && player.getAbilities().flying)) continue;
+            if (!SuitLogic.hasMixedSuit(player)) continue;
+            drainChest(player, SULFUR_CREEPER_DRAIN);
+        }
+    }
+
+    private static final long SULFUR_CREEPER_DRAIN = 7 * 125;
+
+    /** Takes oxygen out of the worn chest piece's tank: a sealed tank or a real suit's tank. */
+    private static void drainChest(Player player, long millibuckets) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (SealData.hasTank(chest)) {
+            SealData.setOxygen(chest, SealData.getOxygen(chest) - millibuckets);
+            return;
+        }
+        if (chest.getItem() instanceof SpaceSuitItem && FluidContainer.holdsFluid(chest)) {
+            // The same steps Ad Astra uses on its own suits.
+            ItemStackHolder holder = new ItemStackHolder(chest);
+            FluidContainer container = FluidContainer.of(holder);
+            if (container == null) return;
+            container.extractFluid(container.getFirstFluid().copyWithAmount(FluidConstants.fromMillibuckets(millibuckets)), false);
+            player.setItemSlot(EquipmentSlot.CHEST, holder.getStack());
+        }
+    }
+
+    /**
+     * A sealed piece on its own in a grindstone comes out unsealed: same item, enchantments kept, the seal, its oxygen
+     * and any capacity upgrades gone, no experience. Grind it again to take the enchantments off the vanilla way.
+     */
+    @SubscribeEvent
+    public static void onGrindstonePlace(GrindstoneEvent.OnPlaceItem event) {
+        ItemStack top = event.getTopItem();
+        ItemStack bottom = event.getBottomItem();
+        ItemStack sealed;
+        if (!top.isEmpty() && bottom.isEmpty()) sealed = top;
+        else if (top.isEmpty() && !bottom.isEmpty()) sealed = bottom;
+        else return;
+        if (!SealData.isSealed(sealed)) return;
+        event.setOutput(SealData.unsealed(sealed));
+        event.setXp(0);
     }
 }

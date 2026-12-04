@@ -1,6 +1,8 @@
 package IGoByJake.adastrasealing;
 
+import IGoByJake.adastrasealing.loot.AddItemModifier;
 import IGoByJake.adastrasealing.recipe.CapacityUpgradeRecipe;
+import com.mojang.serialization.Codec;
 import IGoByJake.adastrasealing.recipe.SealingRecipe;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -9,6 +11,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -29,6 +32,8 @@ public class AdAstraSealing {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, MODID);
+    public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
 
     // Vanilla's own empty-slot outlines, shown in the smithing table like they are for armor trims.
     private static final List<ResourceLocation> ARMOR_ICONS = List.of(
@@ -53,10 +58,14 @@ public class AdAstraSealing {
     public static final RegistryObject<RecipeSerializer<CapacityUpgradeRecipe>> CAPACITY_UPGRADE_SERIALIZER =
             RECIPE_SERIALIZERS.register("capacity_upgrade", CapacityUpgradeRecipe.Serializer::new);
 
+    public static final RegistryObject<Codec<AddItemModifier>> ADD_ITEM_MODIFIER =
+            LOOT_MODIFIERS.register("add_item", AddItemModifier.CODEC);
+
     public AdAstraSealing() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
         RECIPE_SERIALIZERS.register(modBus);
+        LOOT_MODIFIERS.register(modBus);
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::addToCreativeTabs);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SealingConfig.SPEC);

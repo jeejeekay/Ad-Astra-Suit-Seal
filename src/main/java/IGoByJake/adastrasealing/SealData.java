@@ -72,4 +72,15 @@ public final class SealData {
     public static void setOxygen(ItemStack stack, long amount) {
         stack.getOrCreateTagElement(ROOT).putLong(OXYGEN, Math.max(0, Math.min(amount, getCapacity(stack))));
     }
+
+    /** A copy with everything this mod stored removed (seal, oxygen, capacity bonus). Empty tags are dropped so it stacks again. */
+    public static ItemStack unsealed(ItemStack stack) {
+        ItemStack result = stack.copy();
+        CompoundTag tag = result.getTag();
+        if (tag != null) {
+            tag.remove(ROOT);
+            if (tag.isEmpty()) result.setTag(null);
+        }
+        return result;
+    }
 }

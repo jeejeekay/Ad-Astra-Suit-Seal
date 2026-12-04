@@ -50,6 +50,14 @@ public class CapacityUpgradeRecipe implements SmithingRecipe {
         this.maxCapacity = maxCapacity;
     }
 
+    public Ingredient template() {
+        return template;
+    }
+
+    public Ingredient addition() {
+        return addition;
+    }
+
     @Override
     public boolean isTemplateIngredient(ItemStack stack) {
         return template.test(stack);

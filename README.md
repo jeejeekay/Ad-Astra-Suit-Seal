@@ -22,6 +22,20 @@ The result is the same armor piece with "Space Suit" (purple) or "Insulated Spac
   held Gas Tank, exactly like a real suit. Oxygen left in a suit chestplate used for sealing moves into the new tank.
 - The oxygen bar on screen is Ad Astra's own, in the same place (Ad Astra's client config moves both).
 
+## Unsealing
+Put a sealed piece on its own in a **grindstone**: it comes back unsealed, enchantments kept. The seal, its oxygen
+and any capacity upgrades are gone, and the template and suit piece are not refunded.
+
+## Getting the templates
+- Found in Ad Astra's chests: Space Suit Sealing in Moon dungeons and the Moon village blacksmith, Insulated Suit
+  Sealing and Capacity Upgrade in the Mars temple (Capacity Upgrade also in large Moon dungeons).
+- Copied like vanilla templates: 7 diamonds + the template + a steel / ostrum / desh block = 2 templates.
+- Also craftable (placeholder recipes).
+
+## Recipe viewers
+JEI shows sealing and capacity upgrades in its Smithing tab, plus an info page on each template. EMI and REI read
+JEI plugins through their own JEI support.
+
 ## Capacity Upgrade
 Smithing table: **Capacity Upgrade template + a sealed chestplate or an Ad Astra suit chestplate + a tank**.
 
@@ -36,6 +50,9 @@ Each tank can be used again and again until its limit (the recipe's `max_capacit
 in `config/adastra_sealing-common.toml` (10,000 mB).
 
 ## For pack makers
+- A Sulfur Creeper blast drains a sealed or mixed suit's tank the same way Ad Astra drains a real suit (875 mB).
+- Template loot: `data/adastra_sealing/loot_modifiers/*.json` (type `adastra_sealing:add_item`), listed in
+  `data/forge/loot_modifiers/global_loot_modifiers.json`.
 - Recipes are JSON: `adastra_sealing:sealing` (`template`, `addition`, `seal`: `space`/`insulated`) and
   `adastra_sealing:capacity_upgrade` (`template`, `addition`, `amount`, optional `max_capacity`).
 - Tags: `#adastra_sealing:space_suit_pieces`, `#adastra_sealing:insulated_suit_pieces` (what can seal),
@@ -43,4 +60,4 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
 - Stored in item NBT under `AdAstraSealing` (`Seal`, `Oxygen`, `CapacityBonus`).
 
 ## Building
-Copy the three jars listed in `libs/README.md` into `libs/`, then `gradlew build` with Java 17.
+Copy the three jars listed in `libs/README.md` into `libs/`, then `gradlew build` with Java 17 (JEI's API is downloaded from maven.blamejared.com).
