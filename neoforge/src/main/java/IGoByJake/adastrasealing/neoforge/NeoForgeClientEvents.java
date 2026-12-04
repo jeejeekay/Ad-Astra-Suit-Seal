@@ -4,11 +4,11 @@ import IGoByJake.adastrasealing.AdAstraSealing;
 import IGoByJake.adastrasealing.client.SealingClient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-@Mod.EventBusSubscriber(modid = AdAstraSealing.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = AdAstraSealing.MODID, value = Dist.CLIENT)
 public final class NeoForgeClientEvents {
     private NeoForgeClientEvents() {
     }

@@ -1,7 +1,6 @@
 package IGoByJake.adastrasealing;
 
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
-import earth.terrarium.botarium.common.fluid.FluidConstants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -27,21 +26,23 @@ public final class SuitLogic {
     public static final TagKey<Item> HEAT_RESISTANT = adAstraTag("heat_resistant_armor");
     /** Items a pack maker never wants sealed. Empty by default. */
     public static final TagKey<Item> CANNOT_BE_SEALED =
-            TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(AdAstraSealing.MODID, "cannot_be_sealed"));
 
     private SuitLogic() {
     }
 
     private static TagKey<Item> adAstraTag(String name) {
-        return TagKey.create(Registries.ITEM, new ResourceLocation("ad_astra", name));
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ad_astra", name));
     }
 
     /** The armor slot an item is worn in, or null if it is not worn as armor. */
     @Nullable
     public static EquipmentSlot armorSlot(ItemStack stack) {
         if (stack.isEmpty()) return null;
-        EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
-        return slot.getType() == EquipmentSlot.Type.ARMOR ? slot : null;
+        Equipable equipable = Equipable.get(stack);
+        if (equipable == null) return null;
+        EquipmentSlot slot = equipable.getEquipmentSlot();
+        return slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR ? slot : null;
     }
 
     /** Chest items get the oxygen tank. Checked on the item alone so it is safe while a stack is still being built. */
@@ -80,20 +81,14 @@ public final class SuitLogic {
     public static long chestOxygen(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (SealData.hasTank(chest)) return SealData.getOxygen(chest);
-        if (chest.getItem() instanceof SpaceSuitItem suit) {
-            return FluidConstants.toMillibuckets(suit.getFluidContainer(chest).getFirstFluid().getFluidAmount());
-        }
-        return 0;
+        return SuitTank.amount(chest);
     }
 
     /** Capacity of the worn chest piece's tank, in millibuckets. */
     public static long chestCapacity(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (SealData.hasTank(chest)) return SealData.getCapacity(chest);
-        if (chest.getItem() instanceof SpaceSuitItem suit) {
-            return FluidConstants.toMillibuckets(suit.getFluidContainer(chest).getTankCapacity(0));
-        }
-        return 0;
+        return SuitTank.capacity(chest);
     }
 
     /** True when a mixed suit is keeping the wearer breathing, so Ad Astra's suffocation must not run. */

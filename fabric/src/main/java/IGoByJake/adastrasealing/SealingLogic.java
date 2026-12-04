@@ -2,9 +2,6 @@ package IGoByJake.adastrasealing;
 
 import earth.terrarium.adastra.api.systems.OxygenApi;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
-import earth.terrarium.botarium.common.fluid.FluidConstants;
-import earth.terrarium.botarium.common.fluid.base.FluidContainer;
-import earth.terrarium.botarium.common.item.ItemStackHolder;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -82,13 +79,10 @@ public final class SealingLogic {
             SealData.setOxygen(chest, SealData.getOxygen(chest) - millibuckets);
             return;
         }
-        if (chest.getItem() instanceof SpaceSuitItem && FluidContainer.holdsFluid(chest)) {
+        if (chest.getItem() instanceof SpaceSuitItem) {
             // The same steps Ad Astra uses on its own suits.
-            ItemStackHolder holder = new ItemStackHolder(chest);
-            FluidContainer container = FluidContainer.of(holder);
-            if (container == null) return;
-            container.extractFluid(container.getFirstFluid().copyWithAmount(FluidConstants.fromMillibuckets(millibuckets)), false);
-            player.setItemSlot(EquipmentSlot.CHEST, holder.getStack());
+            SuitTank.drain(chest, millibuckets);
+            player.setItemSlot(EquipmentSlot.CHEST, chest);
         }
     }
 
@@ -109,9 +103,6 @@ public final class SealingLogic {
     /** Oxygen the stack holds right now, in millibuckets: a sealed tank or a real suit's tank. */
     public static long oxygenIn(ItemStack stack) {
         if (SealData.hasTank(stack)) return SealData.getOxygen(stack);
-        if (stack.getItem() instanceof SpaceSuitItem suit) {
-            return FluidConstants.toMillibuckets(suit.getFluidContainer(stack).getFirstFluid().getFluidAmount());
-        }
-        return 0;
+        return SuitTank.amount(stack);
     }
 }

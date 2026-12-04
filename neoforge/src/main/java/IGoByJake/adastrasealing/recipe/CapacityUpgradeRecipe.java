@@ -4,17 +4,20 @@ import IGoByJake.adastrasealing.AdAstraSealing;
 import IGoByJake.adastrasealing.SealData;
 import IGoByJake.adastrasealing.SealingConfig;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.ExtraCodecs;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
-import earth.terrarium.botarium.common.fluid.FluidConstants;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.Container;
+import IGoByJake.adastrasealing.SuitTank;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
@@ -72,14 +75,14 @@ public class CapacityUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(SmithingRecipeInput container, Level level) {
         return template.test(container.getItem(0))
                 && addition.test(container.getItem(2))
                 && !upgrade(container.getItem(1)).isEmpty();
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
+    public ItemStack assemble(SmithingRecipeInput container, HolderLookup.Provider registries) {
         return upgrade(container.getItem(1));
     }
 
@@ -93,23 +96,23 @@ public class CapacityUpgradeRecipe implements SmithingRecipe {
             SealData.setCapacityBonus(result, SealData.getCapacityBonus(base) + Math.min(amount, room));
             return result;
         }
-        if (base.getItem() instanceof SpaceSuitItem suit) {
+        if (base.getItem() instanceof SpaceSuitItem) {
             // The suit's real tank grows (see SpaceSuitItemMixin), so Ad Astra's own display and refilling keep working.
-            long before = FluidConstants.toMillibuckets(suit.getFluidContainer(base).getTankCapacity(0));
+            long before = SuitTank.capacity(base);
             long added = Math.min(amount, max - before);
             if (added <= 0) return ItemStack.EMPTY;
             ItemStack result = base.copyWithCount(1);
             SealData.setCapacityBonus(result, SealData.getCapacityBonus(base) + added);
             // If the mixin didn't apply (a different Ad Astra version), the tank would not grow: refuse the
             // upgrade instead of eating the player's items.
-            long after = FluidConstants.toMillibuckets(suit.getFluidContainer(result).getTankCapacity(0));
+            long after = SuitTank.capacity(result);
             return after == before + added ? result : ItemStack.EMPTY;
         }
         return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 
@@ -129,7 +132,7 @@ public class CapacityUpgradeRecipe implements SmithingRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<CapacityUpgradeRecipe> {
-        private static final Codec<CapacityUpgradeRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        private static final MapCodec<CapacityUpgradeRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("template").forGetter(r -> r.template),
                 Ingredient.CODEC_NONEMPTY.fieldOf("addition").forGetter(r -> r.addition),
                 ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(r -> r.amount),
@@ -137,26 +140,21 @@ public class CapacityUpgradeRecipe implements SmithingRecipe {
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("max_capacity", Integer.MAX_VALUE).forGetter(r -> r.maxCapacity)
         ).apply(instance, CapacityUpgradeRecipe::new));
 
+        private static final StreamCodec<RegistryFriendlyByteBuf, CapacityUpgradeRecipe> STREAM_CODEC = StreamCodec.composite(
+                Ingredient.CONTENTS_STREAM_CODEC, r -> r.template,
+                Ingredient.CONTENTS_STREAM_CODEC, r -> r.addition,
+                ByteBufCodecs.VAR_INT, r -> r.amount,
+                ByteBufCodecs.VAR_INT, r -> r.maxCapacity,
+                CapacityUpgradeRecipe::new);
+
         @Override
-        public Codec<CapacityUpgradeRecipe> codec() {
+        public MapCodec<CapacityUpgradeRecipe> codec() {
             return CODEC;
         }
 
         @Override
-        public CapacityUpgradeRecipe fromNetwork(FriendlyByteBuf buffer) {
-            Ingredient template = Ingredient.fromNetwork(buffer);
-            Ingredient addition = Ingredient.fromNetwork(buffer);
-            int amount = buffer.readVarInt();
-            int maxCapacity = buffer.readVarInt();
-            return new CapacityUpgradeRecipe(template, addition, amount, maxCapacity);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, CapacityUpgradeRecipe recipe) {
-            recipe.template.toNetwork(buffer);
-            recipe.addition.toNetwork(buffer);
-            buffer.writeVarInt(recipe.amount);
-            buffer.writeVarInt(recipe.maxCapacity);
+        public StreamCodec<RegistryFriendlyByteBuf, CapacityUpgradeRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

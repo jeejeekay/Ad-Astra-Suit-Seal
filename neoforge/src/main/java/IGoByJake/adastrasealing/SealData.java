@@ -1,18 +1,23 @@
 package IGoByJake.adastrasealing;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Consumer;
+
 /**
- * Everything this mod stores on an item lives in one NBT compound, {@value #ROOT}:
+ * Everything this mod stores on an item lives in one compound, {@value #ROOT}, inside the item's custom data
+ * ({@code minecraft:custom_data}), the same layout as the NBT used up to 1.20.4:
  * <ul>
  *   <li>{@code Seal}: "space" or "insulated" (sealed armor only)</li>
  *   <li>{@code Oxygen}: millibuckets of oxygen in a sealed chestplate's own tank</li>
  *   <li>{@code CapacityBonus}: extra tank capacity from Capacity Upgrades (sealed chestplates and Ad Astra suits)</li>
  * </ul>
- * It is ordinary item NBT, so it survives anvils, enchanting, repairs and vanilla smithing upgrades.
+ * Custom data is copied by anvils, enchanting, repairs and vanilla smithing upgrades.
  */
 public final class SealData {
     public static final String ROOT = "AdAstraSealing";
@@ -25,9 +30,18 @@ public final class SealData {
 
     @Nullable
     private static CompoundTag read(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(ROOT, Tag.TAG_COMPOUND)) return null;
-        return tag.getCompound(ROOT);
+        CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
+        if (custom == null || !custom.contains(ROOT)) return null;
+        CompoundTag tag = custom.copyTag();
+        return tag.contains(ROOT, Tag.TAG_COMPOUND) ? tag.getCompound(ROOT) : null;
+    }
+
+    private static void write(ItemStack stack, Consumer<CompoundTag> change) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            CompoundTag data = tag.getCompound(ROOT);
+            change.accept(data);
+            tag.put(ROOT, data);
+        });
     }
 
     public static SealType getSeal(ItemStack stack) {
@@ -40,7 +54,7 @@ public final class SealData {
     }
 
     public static void setSeal(ItemStack stack, SealType type) {
-        stack.getOrCreateTagElement(ROOT).putString(SEAL, type.id());
+        write(stack, data -> data.putString(SEAL, type.id()));
     }
 
     /** True for a sealed item that is worn on the chest: those carry their own oxygen tank. */
@@ -54,7 +68,7 @@ public final class SealData {
     }
 
     public static void setCapacityBonus(ItemStack stack, long bonus) {
-        stack.getOrCreateTagElement(ROOT).putLong(BONUS, Math.max(0, bonus));
+        write(stack, data -> data.putLong(BONUS, Math.max(0, bonus)));
     }
 
     /** Capacity of a sealed chestplate's own tank, in millibuckets. */
@@ -70,17 +84,14 @@ public final class SealData {
     }
 
     public static void setOxygen(ItemStack stack, long amount) {
-        stack.getOrCreateTagElement(ROOT).putLong(OXYGEN, Math.max(0, Math.min(amount, getCapacity(stack))));
+        long clamped = Math.max(0, Math.min(amount, getCapacity(stack)));
+        write(stack, data -> data.putLong(OXYGEN, clamped));
     }
 
-    /** A copy with everything this mod stored removed (seal, oxygen, capacity bonus). Empty tags are dropped so it stacks again. */
+    /** A copy with everything this mod stored removed (seal, oxygen, capacity bonus). Empty custom data is dropped so it stacks again. */
     public static ItemStack unsealed(ItemStack stack) {
         ItemStack result = stack.copy();
-        CompoundTag tag = result.getTag();
-        if (tag != null) {
-            tag.remove(ROOT);
-            if (tag.isEmpty()) result.setTag(null);
-        }
+        CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> tag.remove(ROOT));
         return result;
     }
 }

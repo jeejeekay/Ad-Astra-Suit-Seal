@@ -23,8 +23,8 @@ public class AdAstraSealingFabric implements ModInitializer {
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !SealingLogic.blocksDamage(entity, source));
 
-        LootTableEvents.MODIFY.register((resourceManager, lootManager, id, tableBuilder, source) ->
-                TemplateLootFabric.modify(resourceManager, id, tableBuilder));
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) ->
+                TemplateLootFabric.modify(key.location(), tableBuilder));
 
         ItemGroupEvents.modifyEntriesEvent(AdAstraSealing.AD_ASTRA_TAB).register(entries -> AdAstraSealing.templates().forEach(entries::accept));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> AdAstraSealing.templates().forEach(entries::accept));

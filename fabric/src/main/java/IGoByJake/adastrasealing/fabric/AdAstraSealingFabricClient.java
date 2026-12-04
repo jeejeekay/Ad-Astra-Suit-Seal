@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 public class AdAstraSealingFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        HudRenderCallback.EVENT.register((graphics, tickDelta) -> SealingClient.renderHud(graphics));
-        ItemTooltipCallback.EVENT.register((stack, context, lines) -> SealingClient.addTooltip(stack, lines));
+        HudRenderCallback.EVENT.register((graphics, deltaTracker) -> SealingClient.renderHud(graphics));
+        ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> SealingClient.addTooltip(stack, lines));
     }
 }

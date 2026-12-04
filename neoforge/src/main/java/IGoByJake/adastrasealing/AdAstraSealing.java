@@ -31,14 +31,14 @@ public final class AdAstraSealing {
 
     // Vanilla's own empty-slot outlines, shown in the smithing table like they are for armor trims.
     private static final List<ResourceLocation> ARMOR_ICONS = List.of(
-            new ResourceLocation("item/empty_armor_slot_helmet"),
-            new ResourceLocation("item/empty_armor_slot_chestplate"),
-            new ResourceLocation("item/empty_armor_slot_leggings"),
-            new ResourceLocation("item/empty_armor_slot_boots"));
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_helmet"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_chestplate"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_leggings"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_boots"));
     private static final List<ResourceLocation> CHEST_ICON = List.of(
-            new ResourceLocation("item/empty_armor_slot_chestplate"));
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_chestplate"));
     private static final List<ResourceLocation> TANK_ICON = List.of(
-            new ResourceLocation(MODID, "item/empty_slot_tank"));
+            ResourceLocation.fromNamespaceAndPath(MODID, "item/empty_slot_tank"));
 
     public static final RegistryEntry<Item> SPACE_SUIT_SEALING_TEMPLATE =
             ITEMS.register("space_suit_sealing_template", () -> template("space_suit_sealing", ARMOR_ICONS, ARMOR_ICONS));
@@ -54,7 +54,7 @@ public final class AdAstraSealing {
 
     /** Ad Astra's creative tab; the templates are also added to vanilla's Ingredients tab. */
     public static final ResourceKey<CreativeModeTab> AD_ASTRA_TAB =
-            ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("ad_astra", "main"));
+            ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath("ad_astra", "main"));
 
     private AdAstraSealing() {
     }

@@ -14,9 +14,9 @@ jobs:
       matrix:
         include:
           - project: neoforge
-            java: 17
+            java: 21
           - project: fabric
-            java: 17
+            java: 21
     name: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4

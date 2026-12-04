@@ -9,7 +9,7 @@ import net.minecraft.world.level.material.Fluids;
 
 /** Ad Astra's oxygen fluid, looked up by id so it works on every loader. */
 public final class Oxygen {
-    public static final ResourceLocation ID = new ResourceLocation("ad_astra", "oxygen");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("ad_astra", "oxygen");
     public static final TagKey<Fluid> TAG = TagKey.create(Registries.FLUID, ID);
 
     private Oxygen() {

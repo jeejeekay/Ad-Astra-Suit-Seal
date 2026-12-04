@@ -4,15 +4,16 @@ import IGoByJake.adastrasealing.Oxygen;
 import IGoByJake.adastrasealing.SealData;
 import IGoByJake.adastrasealing.SealType;
 import IGoByJake.adastrasealing.SuitLogic;
+import IGoByJake.adastrasealing.SuitTank;
 import com.mojang.blaze3d.vertex.PoseStack;
 import earth.terrarium.adastra.api.systems.PlanetData;
 import earth.terrarium.adastra.client.config.AdAstraConfigClient;
 import earth.terrarium.adastra.client.utils.ClientData;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
 import earth.terrarium.adastra.common.utils.TooltipUtils;
-import earth.terrarium.botarium.common.fluid.FluidConstants;
-import earth.terrarium.botarium.common.fluid.base.FluidHolder;
-import earth.terrarium.botarium.common.fluid.utils.ClientFluidHooks;
+import earth.terrarium.common_storage_lib.resources.ResourceStack;
+import earth.terrarium.common_storage_lib.resources.fluid.FluidResource;
+import earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -29,8 +30,8 @@ import java.util.List;
 /** Client-side drawing shared by both loaders: the oxygen bar and the tooltip lines. */
 public final class SealingClient {
     // Ad Astra's own HUD art and tooltip text, so sealed armor looks exactly like a real suit.
-    private static final ResourceLocation OXYGEN_TANK_EMPTY = new ResourceLocation("ad_astra", "textures/gui/sprites/overlay/oxygen_tank_empty.png");
-    private static final ResourceLocation OXYGEN_TANK = new ResourceLocation("ad_astra", "textures/gui/sprites/overlay/oxygen_tank.png");
+    private static final ResourceLocation OXYGEN_TANK_EMPTY = ResourceLocation.fromNamespaceAndPath("ad_astra", "textures/gui/sprites/overlay/oxygen_tank_empty.png");
+    private static final ResourceLocation OXYGEN_TANK = ResourceLocation.fromNamespaceAndPath("ad_astra", "textures/gui/sprites/overlay/oxygen_tank.png");
     private static final String AD_ASTRA_FLUID_LINE = "tooltip.ad_astra.fluid";
 
     private SealingClient() {
@@ -97,10 +98,8 @@ public final class SealingClient {
         }
 
         // A real Ad Astra suit with Capacity Upgrades: make sure its oxygen line shows the upgraded size.
-        if (stack.getItem() instanceof SpaceSuitItem suit && SealData.getCapacityBonus(stack) > 0) {
-            var tank = suit.getFluidContainer(stack);
-            Component corrected = oxygenLine(FluidConstants.toMillibuckets(tank.getFirstFluid().getFluidAmount()),
-                    FluidConstants.toMillibuckets(tank.getTankCapacity(0)));
+        if (stack.getItem() instanceof SpaceSuitItem && SealData.getCapacityBonus(stack) > 0) {
+            Component corrected = oxygenLine(SuitTank.amount(stack), SuitTank.capacity(stack));
             for (int i = 0; i < tooltip.size(); i++) {
                 if (tooltip.get(i).getContents() instanceof TranslatableContents contents
                         && AD_ASTRA_FLUID_LINE.equals(contents.getKey())) {
@@ -112,11 +111,11 @@ public final class SealingClient {
     }
 
     /** "250 / 1K Oxygen" in gold: the same line, wording and number format Ad Astra shows on its suits. Amounts in mB. */
+    /** Ad Astra's own oxygen line ("Oxygen: 250 mB / 1,000 mB"), built by Ad Astra so it matches a real suit's. */
     private static Component oxygenLine(long amount, long capacity) {
-        Component oxygenName = ClientFluidHooks.getDisplayName(FluidHolder.ofMillibuckets(Oxygen.fluid(), 1));
-        return Component.translatable(AD_ASTRA_FLUID_LINE,
-                TooltipUtils.getFormattedAmount(amount),
-                TooltipUtils.getFormattedAmount(capacity),
-                oxygenName).withStyle(ChatFormatting.GOLD);
+        ResourceStack<FluidResource> contents = amount > 0
+                ? new ResourceStack<>(FluidResource.of(Oxygen.fluid()), FluidAmounts.toPlatformAmount(amount))
+                : ResourceStack.EMPTY_FLUID;
+        return TooltipUtils.getFluidComponent(contents, FluidAmounts.toPlatformAmount(capacity), Oxygen.fluid());
     }
 }

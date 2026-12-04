@@ -6,16 +6,19 @@ import IGoByJake.adastrasealing.SealType;
 import IGoByJake.adastrasealing.SealingLogic;
 import IGoByJake.adastrasealing.SuitLogic;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.Container;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
@@ -75,7 +78,7 @@ public class SealingRecipe implements SmithingRecipe {
     }
 
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(SmithingRecipeInput container, Level level) {
         ItemStack base = container.getItem(1);
         ItemStack suitPiece = container.getItem(2);
         if (!template.test(container.getItem(0)) || !isBaseIngredient(base) || !addition.test(suitPiece)) return false;
@@ -84,7 +87,7 @@ public class SealingRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
+    public ItemStack assemble(SmithingRecipeInput container, HolderLookup.Provider registries) {
         ItemStack result = container.getItem(1).copyWithCount(1);
         SealData.setSeal(result, seal);
         if (SealData.hasTank(result)) {
@@ -99,7 +102,7 @@ public class SealingRecipe implements SmithingRecipe {
 
     /** The result depends on the armor piece put in, so there is no fixed item to show. */
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
     }
 
@@ -126,30 +129,26 @@ public class SealingRecipe implements SmithingRecipe {
                     : DataResult.error(() -> "Unknown seal '" + name + "', expected 'space' or 'insulated'");
         }, SealType::id);
 
-        private static final Codec<SealingRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        private static final MapCodec<SealingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC_NONEMPTY.fieldOf("template").forGetter(r -> r.template),
                 Ingredient.CODEC_NONEMPTY.fieldOf("addition").forGetter(r -> r.addition),
                 SEAL.fieldOf("seal").forGetter(r -> r.seal)
         ).apply(instance, SealingRecipe::new));
 
+        private static final StreamCodec<RegistryFriendlyByteBuf, SealingRecipe> STREAM_CODEC = StreamCodec.composite(
+                Ingredient.CONTENTS_STREAM_CODEC, r -> r.template,
+                Ingredient.CONTENTS_STREAM_CODEC, r -> r.addition,
+                ByteBufCodecs.idMapper(i -> SealType.values()[i], SealType::ordinal), r -> r.seal,
+                SealingRecipe::new);
+
         @Override
-        public Codec<SealingRecipe> codec() {
+        public MapCodec<SealingRecipe> codec() {
             return CODEC;
         }
 
         @Override
-        public SealingRecipe fromNetwork(FriendlyByteBuf buffer) {
-            Ingredient template = Ingredient.fromNetwork(buffer);
-            Ingredient addition = Ingredient.fromNetwork(buffer);
-            SealType seal = buffer.readEnum(SealType.class);
-            return new SealingRecipe(template, addition, seal);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, SealingRecipe recipe) {
-            recipe.template.toNetwork(buffer);
-            recipe.addition.toNetwork(buffer);
-            buffer.writeEnum(recipe.seal);
+        public StreamCodec<RegistryFriendlyByteBuf, SealingRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

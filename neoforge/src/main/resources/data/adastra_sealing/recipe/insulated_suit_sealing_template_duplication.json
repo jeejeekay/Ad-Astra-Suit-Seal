@@ -9,7 +9,7 @@
       "tag": "ad_astra:steel_blocks"
     },
     "T": {
-      "item": "adastra_sealing:capacity_upgrade_template"
+      "item": "adastra_sealing:insulated_suit_sealing_template"
     }
   },
   "pattern": [
@@ -18,7 +18,7 @@
     "DDD"
   ],
   "result": {
-    "item": "adastra_sealing:capacity_upgrade_template",
-    "count": 2
+    "count": 2,
+    "id": "adastra_sealing:insulated_suit_sealing_template"
   }
 }
