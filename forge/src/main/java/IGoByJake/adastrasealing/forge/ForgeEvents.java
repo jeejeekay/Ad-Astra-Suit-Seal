@@ -54,7 +54,7 @@ public final class ForgeEvents {
     }
 
     @SubscribeEvent
-    public static void onGrindstonePlace(GrindstoneEvent.OnPlaceItem event) {
+    public static void onGrindstonePlace(GrindstoneEvent.OnplaceItem event) {
         ItemStack result = SealingLogic.grindstoneResult(event.getTopItem(), event.getBottomItem());
         if (result.isEmpty()) return;
         event.setOutput(result);
