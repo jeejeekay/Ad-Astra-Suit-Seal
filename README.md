@@ -56,9 +56,7 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
 - Recipes are JSON: `adastra_sealing:sealing` (`template`, `addition`, `seal`: `space`/`insulated`) and
   `adastra_sealing:capacity_upgrade` (`template`, `addition`, `amount`, optional `max_capacity`).
 - Tags: `#adastra_sealing:space_suit_pieces`, `#adastra_sealing:insulated_suit_pieces` (what can seal),
-  `#adastra_sealing:cannot_be_sealed` (armor that can't be sealed; empty by default),
-  `#adastra_sealing:not_a_suit` (never counts as a suit piece, even if it is in Ad Astra's suit tags, for Ad Astra's
-  own checks too; it can still be sealed, and counts once sealed; empty by default).
+  `#adastra_sealing:cannot_be_sealed` (armor that can't be sealed; empty by default).
 - Stored in item NBT under `AdAstraSealing` (`Seal`, `Oxygen`, `CapacityBonus`).
 
 ## Building

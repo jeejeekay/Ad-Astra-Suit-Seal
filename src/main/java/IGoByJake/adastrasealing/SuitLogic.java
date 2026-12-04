@@ -27,13 +27,6 @@ public final class SuitLogic {
     /** Items a pack maker never wants sealed. Empty by default. */
     public static final TagKey<Item> CANNOT_BE_SEALED =
             TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
-    /**
-     * Items a pack maker never wants counted as a space suit piece, even when they are in Ad Astra's suit tags.
-     * They can still be sealed (unless also in {@link #CANNOT_BE_SEALED}); sealed, they count as sealed pieces.
-     * Empty by default.
-     */
-    public static final TagKey<Item> NOT_A_SUIT =
-            TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "not_a_suit"));
 
     private SuitLogic() {
     }
@@ -60,21 +53,7 @@ public final class SuitLogic {
      * Ad Astra's suit tags (e.g. Quicreate's hazheat suit).
      */
     public static boolean isRealSuitPiece(ItemStack stack) {
-        if (stack.is(NOT_A_SUIT)) return false;
         return stack.getItem() instanceof SpaceSuitItem || stack.is(SPACE_SUITS);
-    }
-
-    /** {@code stack.is(tag)}, except that pieces in {@link #NOT_A_SUIT} never count. */
-    public static boolean inSuitTag(ItemStack stack, TagKey<Item> tag) {
-        return stack.is(tag) && !stack.is(NOT_A_SUIT);
-    }
-
-    /** True if any worn armor piece is in {@link #NOT_A_SUIT} and not sealed. */
-    public static boolean wearsNotASuit(LivingEntity entity) {
-        for (ItemStack stack : entity.getArmorSlots()) {
-            if (stack.is(NOT_A_SUIT) && !SealData.isSealed(stack)) return true;
-        }
-        return false;
     }
 
     private static boolean allArmor(LivingEntity entity, Predicate<ItemStack> test) {
@@ -93,7 +72,7 @@ public final class SuitLogic {
 
     /** At least one sealed piece, and every armor slot holds a sealed piece or a real suit piece. */
     public static boolean hasMixedSuit(LivingEntity entity) {
-        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || inSuitTag(s, SPACE_SUITS));
+        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || s.is(SPACE_SUITS));
     }
 
     /** Oxygen the worn chest piece holds right now, in millibuckets: a sealed tank or a real suit's tank. */
@@ -126,17 +105,17 @@ public final class SuitLogic {
     }
 
     public static boolean protectsFromCold(LivingEntity entity) {
-        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || inSuitTag(s, FREEZE_RESISTANT));
+        return wearsAnySealed(entity) && allArmor(entity, s -> SealData.isSealed(s) || s.is(FREEZE_RESISTANT));
     }
 
     public static boolean protectsFromHeat(LivingEntity entity) {
         return wearsAnySealed(entity)
-                && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat() || inSuitTag(s, HEAT_RESISTANT));
+                && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat() || s.is(HEAT_RESISTANT));
     }
 
     /** Ad Astra makes a full netherite space suit immune to fire; insulated sealing matches it. */
     public static boolean isFireImmune(LivingEntity entity) {
         return wearsAnySealed(entity)
-                && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat() || inSuitTag(s, NETHERITE_SPACE_SUITS));
+                && allArmor(entity, s -> SealData.getSeal(s).protectsFromHeat() || s.is(NETHERITE_SPACE_SUITS));
     }
 }
