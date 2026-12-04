@@ -47,7 +47,7 @@ public final class ForgeEvents {
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (event.getLevel().isClientSide()) return;
-        if (!(event.getExplosion().getExploder() instanceof SulfurCreeper)) return;
+        if (!(event.getExplosion().getSourceMob() instanceof SulfurCreeper)) return;
         for (Entity hit : event.getAffectedEntities()) {
             if (hit instanceof Player player) SealingLogic.onSulfurCreeperHit(player);
         }
