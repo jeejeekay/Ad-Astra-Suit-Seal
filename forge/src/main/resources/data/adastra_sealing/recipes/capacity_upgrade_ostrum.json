@@ -1,8 +1,0 @@
-{
-  "type": "adastra_sealing:capacity_upgrade",
-  "addition": {
-    "item": "ad_astra:ostrum_tank"
-  },
-  "amount": 500,
-  "max_capacity": 8000
-}

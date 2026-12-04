@@ -1,8 +1,0 @@
-{
-  "type": "adastra_sealing:capacity_upgrade",
-  "addition": {
-    "item": "ad_astra:steel_tank"
-  },
-  "amount": 100,
-  "max_capacity": 2000
-}

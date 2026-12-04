@@ -1,6 +1,6 @@
 package IGoByJake.adastrasealing;
 
-import earth.terrarium.ad_astra.common.util.OxygenUtils;
+import com.github.alexnijjar.ad_astra.util.entity.OxygenUtils;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;

@@ -1,7 +1,7 @@
 package IGoByJake.adastrasealing;
 
-import earth.terrarium.ad_astra.common.item.armor.NetheriteSpaceSuit;
-import earth.terrarium.ad_astra.common.item.armor.SpaceSuit;
+import com.github.alexnijjar.ad_astra.items.armour.NetheriteSpaceSuit;
+import com.github.alexnijjar.ad_astra.items.armour.SpaceSuit;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;

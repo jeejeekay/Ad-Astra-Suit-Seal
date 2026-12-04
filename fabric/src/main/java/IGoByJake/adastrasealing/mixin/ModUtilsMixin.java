@@ -1,7 +1,7 @@
 package IGoByJake.adastrasealing.mixin;
 
 import IGoByJake.adastrasealing.SuitLogic;
-import earth.terrarium.ad_astra.common.util.ModUtils;
+import com.github.alexnijjar.ad_astra.util.ModUtils;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

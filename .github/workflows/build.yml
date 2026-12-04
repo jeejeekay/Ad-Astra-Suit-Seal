@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - project: forge
-            java: 17
           - project: fabric
             java: 17
     name: ${{ matrix.project }}

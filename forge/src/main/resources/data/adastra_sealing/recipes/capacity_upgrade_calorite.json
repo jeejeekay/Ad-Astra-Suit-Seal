@@ -1,8 +1,0 @@
-{
-  "type": "adastra_sealing:capacity_upgrade",
-  "addition": {
-    "item": "ad_astra:calorite_tank"
-  },
-  "amount": 2000,
-  "max_capacity": 10000
-}

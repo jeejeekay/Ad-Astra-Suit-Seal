@@ -1,7 +1,7 @@
 package IGoByJake.adastrasealing.fabric.mixin;
 
 import IGoByJake.adastrasealing.SealingLogic;
-import earth.terrarium.ad_astra.common.entity.mob.SulfurCreeper;
+import com.github.alexnijjar.ad_astra.entities.mobs.SulfurCreeperEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
@@ -30,7 +30,7 @@ public abstract class ExplosionMixin {
 
     @Inject(method = "explode", at = @At("TAIL"))
     private void adastra_sealing$sulfurCreeper(CallbackInfo ci) {
-        if (level.isClientSide() || !(source instanceof SulfurCreeper)) return;
+        if (level.isClientSide() || !(source instanceof SulfurCreeperEntity)) return;
         for (Player player : new ArrayList<>(((Explosion) (Object) this).getHitPlayers().keySet())) {
             SealingLogic.onSulfurCreeperHit(player);
         }

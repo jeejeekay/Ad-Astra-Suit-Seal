@@ -1,47 +1,33 @@
 package IGoByJake.adastrasealing;
 
-import earth.terrarium.ad_astra.common.item.armor.SpaceSuit;
-import earth.terrarium.botarium.api.fluid.FluidHolder;
-import earth.terrarium.botarium.api.fluid.FluidHooks;
-import earth.terrarium.botarium.api.fluid.PlatformFluidItemHandler;
-import earth.terrarium.botarium.api.item.ItemStackHolder;
+import com.github.alexnijjar.ad_astra.items.armour.SpaceSuit;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The oxygen tank of a real Ad Astra suit chestplate, in millibuckets. Botarium counts in the loader's own unit
- * (droplets on Fabric), so everything is converted here.
+ * The oxygen tank of a real Ad Astra suit chestplate, in millibuckets. Ad Astra 1.0 stores it in the item's NBT in
+ * Fabric droplets (81 to the millibucket).
  */
 public final class SuitTank {
-    private SuitTank() {
-    }
+    private static final long DROPLETS_PER_MB = 81;
 
-    private static long perMillibucket() {
-        return Math.max(1, FluidHooks.buckets(1) / 1000);
+    private SuitTank() {
     }
 
     /** Oxygen in the suit's tank, in millibuckets (0 if it isn't an Ad Astra suit). */
     public static long amount(ItemStack stack) {
-        if (!(stack.getItem() instanceof SpaceSuit)) return 0;
-        return FluidHooks.safeGetItemFluidManager(stack)
-                .map(tank -> tank.getFluidInTank(0).getFluidAmount() / perMillibucket()).orElse(0L);
+        return stack.getItem() instanceof SpaceSuit suit ? suit.getAmount(stack) / DROPLETS_PER_MB : 0;
     }
 
     /** Size of the suit's tank, in millibuckets (0 if it isn't an Ad Astra suit). */
     public static long capacity(ItemStack stack) {
-        if (!(stack.getItem() instanceof SpaceSuit)) return 0;
-        return FluidHooks.safeGetItemFluidManager(stack)
-                .map(tank -> tank.getTankCapacity(0) / perMillibucket()).orElse(0L);
+        return stack.getItem() instanceof SpaceSuit suit ? suit.getTankSize() / DROPLETS_PER_MB : 0;
     }
 
-    /** Takes up to this many millibuckets out of the suit's tank and returns the changed stack. */
+    /** Takes up to this many millibuckets out of the suit's tank and returns the stack (changed in place). */
     public static ItemStack drain(ItemStack stack, long millibuckets) {
-        if (!(stack.getItem() instanceof SpaceSuit)) return stack;
-        PlatformFluidItemHandler tank = FluidHooks.safeGetItemFluidManager(stack).orElse(null);
-        if (tank == null) return stack;
-        FluidHolder contents = tank.getFluidInTank(0);
-        if (contents.isEmpty()) return stack;
-        ItemStackHolder holder = new ItemStackHolder(stack);
-        tank.extractFluid(holder, contents.copyWithAmount(millibuckets * perMillibucket()), false);
-        return holder.getStack();
+        if (stack.getItem() instanceof SpaceSuit suit) {
+            suit.setAmount(stack, Math.max(0, suit.getAmount(stack) - millibuckets * DROPLETS_PER_MB));
+        }
+        return stack;
     }
 }

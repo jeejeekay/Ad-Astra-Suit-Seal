@@ -3,12 +3,13 @@ package IGoByJake.adastrasealing.client;
 import IGoByJake.adastrasealing.SealData;
 import IGoByJake.adastrasealing.SealType;
 import IGoByJake.adastrasealing.SuitLogic;
-import earth.terrarium.ad_astra.client.screen.PlayerOverlayScreen;
-import earth.terrarium.ad_astra.common.util.OxygenUtils;
+import com.github.alexnijjar.ad_astra.client.screens.PlayerOverlayScreen;
+import com.github.alexnijjar.ad_astra.util.entity.OxygenUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -40,12 +41,12 @@ public final class SealingClient {
         SealType seal = SealData.getSeal(stack);
         if (!seal.isSealed()) return;
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("tooltip.adastra_sealing.sealed." + seal.id())
+        lines.add(new TranslatableComponent("tooltip.adastra_sealing.sealed." + seal.id())
                 .withStyle(seal.protectsFromHeat() ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE));
         if (SealData.hasTank(stack)) {
             long oxygen = SealData.getOxygen(stack);
             // Ad Astra's own suit line.
-            lines.add(Component.translatable("tooltip.ad_astra.space_suit", oxygen, SealData.getCapacity(stack))
+            lines.add(new TranslatableComponent("tooltip.ad_astra.space_suit", oxygen, SealData.getCapacity(stack))
                     .setStyle(Style.EMPTY.withColor(oxygen > 0 ? ChatFormatting.GREEN : ChatFormatting.RED)));
         }
         tooltip.addAll(Math.min(1, tooltip.size()), lines);

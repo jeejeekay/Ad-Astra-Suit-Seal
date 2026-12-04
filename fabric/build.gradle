@@ -10,7 +10,7 @@ base {
 }
 
 repositories {
-    // Ad Astra and Botarium, downloaded from Modrinth.
+    // Ad Astra, downloaded from Modrinth.
     exclusiveContent {
         forRepository {
             maven {
@@ -33,7 +33,6 @@ dependencies {
     // Compile only: the player's game supplies the real mods. The last part is the Modrinth version id of the exact
     // file (gradle.properties), because Ad Astra uses the same version number for its Forge and Fabric files.
     modCompileOnly "maven.modrinth:ad-astra:${ad_astra_modrinth_id}"
-    modCompileOnly "maven.modrinth:botarium:${botarium_modrinth_id}"
 }
 
 processResources {
