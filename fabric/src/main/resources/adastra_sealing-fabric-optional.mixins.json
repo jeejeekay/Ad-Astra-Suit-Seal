@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "IGoByJake.adastrasealing.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "GrindstoneResultSlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

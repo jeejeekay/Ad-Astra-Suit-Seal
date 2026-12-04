@@ -1,0 +1,14 @@
+{
+  "type": "adastra_sealing:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "ad_astra:chests/dungeon/moon/large_dungeon_chest"
+    },
+    {
+      "condition": "minecraft:random_chance",
+      "chance": 0.15
+    }
+  ],
+  "item": "adastra_sealing:capacity_upgrade_template"
+}
