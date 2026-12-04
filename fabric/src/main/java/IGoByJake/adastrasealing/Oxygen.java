@@ -1,6 +1,6 @@
 package IGoByJake.adastrasealing;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -13,7 +13,7 @@ public final class Oxygen {
     }
 
     public static Fluid fluid() {
-        Fluid fluid = Registry.FLUID.get(ID);
+        Fluid fluid = BuiltInRegistries.FLUID.get(ID);
         return fluid == null ? Fluids.EMPTY : fluid;
     }
 

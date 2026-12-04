@@ -28,7 +28,7 @@
     "fabric-api": "*",
     "minecraft": "~${minecraft_version}",
     "java": ">=17",
-    "ad_astra": ">=1.12.0 <1.13",
+    "ad_astra": ">=1.13.0 <1.14",
     "botarium": "*"
   }
 }

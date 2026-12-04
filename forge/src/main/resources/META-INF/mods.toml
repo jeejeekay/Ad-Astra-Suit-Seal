@@ -27,13 +27,13 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
     modId="ad_astra"
     mandatory=true
-    versionRange="[1.12,1.13)"
+    versionRange="[1.13,1.14)"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="botarium"
     mandatory=true
-    versionRange="[1.8,)"
+    versionRange="[2.0,)"
     ordering="AFTER"
     side="BOTH"

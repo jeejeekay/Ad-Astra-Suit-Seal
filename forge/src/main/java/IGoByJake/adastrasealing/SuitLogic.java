@@ -2,7 +2,7 @@ package IGoByJake.adastrasealing;
 
 import earth.terrarium.ad_astra.common.item.armor.NetheriteSpaceSuit;
 import earth.terrarium.ad_astra.common.item.armor.SpaceSuit;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,13 +23,13 @@ public final class SuitLogic {
     public static final TagKey<Item> FREEZE_RESISTANT = adAstraTag("freeze_resistant");
     public static final TagKey<Item> HEAT_RESISTANT = adAstraTag("heat_resistant");
     public static final TagKey<Item> CANNOT_BE_SEALED =
-            TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
+            TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
 
     private SuitLogic() {
     }
 
     private static TagKey<Item> adAstraTag(String name) {
-        return TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("ad_astra", name));
+        return TagKey.create(Registries.ITEM, new ResourceLocation("ad_astra", name));
     }
 
     /** The armor slot an item is worn in, or null for anything that isn't armor (or an Elytra). */
