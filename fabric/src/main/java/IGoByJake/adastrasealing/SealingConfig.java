@@ -26,7 +26,7 @@ public final class SealingConfig {
         insulatedFireImmunity = fireImmunity;
     }
 
-    /** Oxygen a sealed chestplate holds before any Capacity Upgrade, in millibuckets. Ad Astra's space suit holds 1000. */
+    /** Oxygen a sealed chestplate holds before any Capacity Upgrade, in millibuckets. Ad Astra's space suit holds 1000. A netherite chestplate starts at twice this. */
     public static int baseCapacity() {
         try {
             return baseCapacity.getAsInt();
