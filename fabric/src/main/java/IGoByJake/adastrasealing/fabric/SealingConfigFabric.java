@@ -40,7 +40,7 @@ public final class SealingConfigFabric {
         SealingConfig.bind(() -> base, () -> max, () -> fire);
 
         JsonObject out = new JsonObject();
-        out.addProperty("_baseCapacity", "Oxygen a sealed chestplate holds before any Capacity Upgrade, in millibuckets. Ad Astra's space suit holds 1000.");
+        out.addProperty("_baseCapacity", "Oxygen a sealed chestplate holds before any Capacity Upgrade, in millibuckets. Ad Astra's space suit holds 1000. A netherite chestplate starts at twice this.");
         out.addProperty("baseCapacity", base);
         out.addProperty("_maxCapacity", "The most oxygen any chestplate can hold after Capacity Upgrades, in millibuckets. Each tank's own limit is in its recipe.");
         out.addProperty("maxCapacity", max);
