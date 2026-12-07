@@ -18,7 +18,7 @@ The result is the same armor piece with "Space Suit" (purple) or "Insulated Spac
 - Pieces Ad Astra already counts as a suit (its own suits, or anything in `ad_astra:space_suit_items`) can't be
   sealed. To make another mod's armor space-worthy, seal it rather than adding it to Ad Astra's tags: tagged
   chestplates have no oxygen tank.
-- A sealed chestplate gets its own oxygen tank (1,000 mB, like the space suit; 2,000 mB on a netherite chestplate). Fill it in the Oxygen Loader or with a
+- A sealed chestplate gets its own oxygen tank (1,000 mB, like the space suit; 2,000 mB with Insulated sealing, like the netherite space suit). Fill it in the Oxygen Loader or with a
   held Gas Tank, exactly like a real suit. Oxygen left in a suit chestplate used for sealing moves into the new tank.
 - The oxygen bar on screen is Ad Astra's own, in the same place (Ad Astra's client config moves both).
 
@@ -56,8 +56,6 @@ in `config/adastra_sealing-common.toml` (10,000 mB).
 - Recipes are JSON: `adastra_sealing:sealing` (`template`, `addition`, `seal`: `space`/`insulated`) and
   `adastra_sealing:capacity_upgrade` (`template`, `addition`, `amount`, optional `max_capacity`).
 - Tags: `#adastra_sealing:space_suit_pieces`, `#adastra_sealing:insulated_suit_pieces` (what can seal),
-  `#adastra_sealing:netherite_tank` (chest pieces whose tank starts at twice the base capacity; the netherite
-  chestplate by default),
   `#adastra_sealing:cannot_be_sealed` (armor that can't be sealed; empty by default).
 - Stored in item NBT under `AdAstraSealing` (`Seal`, `Oxygen`, `CapacityBonus`).
 

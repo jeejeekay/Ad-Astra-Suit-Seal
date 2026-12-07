@@ -59,12 +59,12 @@ public final class SealData {
 
     /**
      * Size of a sealed chest piece's tank before any Capacity Upgrade, in millibuckets: the config's base capacity
-     * (1,000), twice that for #adastra_sealing:netherite_tank (the netherite chestplate, so 2,000). Upgrading a sealed
-     * diamond chestplate to netherite at the smithing table moves it up with it.
+     * (1,000) for Space Suit sealing, twice that (2,000) for Insulated sealing, like Ad Astra's netherite space suit.
+     * Insulating a space-sealed chest piece raises it and keeps the oxygen inside.
      */
     public static long getBaseCapacity(ItemStack stack) {
         long base = SealingConfig.baseCapacity();
-        return stack.is(SuitLogic.NETHERITE_TANK) ? base * 2 : base;
+        return getSeal(stack).protectsFromHeat() ? base * 2 : base;
     }
 
     /** Capacity of a sealed chestplate's own tank, in millibuckets. */
