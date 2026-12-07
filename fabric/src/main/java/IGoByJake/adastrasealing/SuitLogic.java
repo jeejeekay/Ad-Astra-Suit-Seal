@@ -24,6 +24,9 @@ public final class SuitLogic {
     public static final TagKey<Item> HEAT_RESISTANT = adAstraTag("heat_resistant");
     public static final TagKey<Item> CANNOT_BE_SEALED =
             TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
+    /** Chest pieces whose sealed tank starts at twice the base capacity: the netherite chestplate. */
+    public static final TagKey<Item> NETHERITE_TANK =
+            TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(AdAstraSealing.MODID, "netherite_tank"));
 
     private SuitLogic() {
     }
