@@ -28,9 +28,6 @@ public final class SuitLogic {
     /** Items a pack maker never wants sealed. Empty by default. */
     public static final TagKey<Item> CANNOT_BE_SEALED =
             TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "cannot_be_sealed"));
-    /** Chest pieces whose sealed tank starts at twice the base capacity: the netherite chestplate. */
-    public static final TagKey<Item> NETHERITE_TANK =
-            TagKey.create(Registries.ITEM, new ResourceLocation(AdAstraSealing.MODID, "netherite_tank"));
 
     private SuitLogic() {
     }
