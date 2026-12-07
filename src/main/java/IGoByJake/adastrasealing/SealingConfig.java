@@ -17,7 +17,7 @@ public final class SealingConfig {
         builder.push("oxygen");
         BASE_CAPACITY = builder
                 .comment("Oxygen a sealed chestplate holds before any Capacity Upgrade, in millibuckets.",
-                        "Ad Astra's space suit holds 1000.")
+                        "Ad Astra's space suit holds 1000. A netherite chestplate starts at twice this.")
                 .defineInRange("baseCapacity", DEFAULT_BASE, 1, 1_000_000);
         MAX_CAPACITY = builder
                 .comment("The most oxygen any chestplate can hold after Capacity Upgrades, in millibuckets.",
