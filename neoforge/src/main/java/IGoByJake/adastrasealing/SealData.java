@@ -71,10 +71,21 @@ public final class SealData {
         write(stack, data -> data.putLong(BONUS, Math.max(0, bonus)));
     }
 
+    /**
+     * Size of a sealed chest piece's tank before any Capacity Upgrade, in millibuckets: the config's base capacity
+     * (1,000), twice that for #adastra_sealing:netherite_tank (the netherite chestplate, so 2,000). Upgrading a sealed
+     * diamond chestplate to netherite at the smithing table moves it up with it.
+     */
+    public static long getBaseCapacity(ItemStack stack) {
+        long base = SealingConfig.baseCapacity();
+        return stack.is(SuitLogic.NETHERITE_TANK) ? base * 2 : base;
+    }
+
     /** Capacity of a sealed chestplate's own tank, in millibuckets. */
     public static long getCapacity(ItemStack stack) {
-        long capacity = SealingConfig.baseCapacity() + getCapacityBonus(stack);
-        return Math.max(1, Math.min(capacity, Math.max(SealingConfig.baseCapacity(), SealingConfig.maxCapacity())));
+        long base = getBaseCapacity(stack);
+        long capacity = base + getCapacityBonus(stack);
+        return Math.max(1, Math.min(capacity, Math.max(base, SealingConfig.maxCapacity())));
     }
 
     /** Oxygen in a sealed chestplate's own tank, in millibuckets. */
