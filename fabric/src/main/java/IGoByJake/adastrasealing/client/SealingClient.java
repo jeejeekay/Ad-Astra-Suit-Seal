@@ -89,12 +89,10 @@ public final class SealingClient {
             if (SealData.hasTank(stack)) {
                 lines.add(oxygenLine(SealData.getOxygen(stack), SealData.getCapacity(stack)));
             }
-            // Ad Astra's own Space Suit description ("Hold SHIFT for more information"). Insulated pieces don't get
-            // Ad Astra's netherite suit text (Jake: no extreme-heat note on sealed suits).
-            if (!seal.protectsFromHeat()) {
-                TooltipUtils.addDescriptionComponent(lines,
-                        Component.translatable("info.ad_astra.space_suit").withStyle(ChatFormatting.GRAY));
-            }
+            // Ad Astra's own description of the suit this piece now works as ("Hold SHIFT for more information").
+            TooltipUtils.addDescriptionComponent(lines, Component.translatable(
+                    seal.protectsFromHeat() ? "info.ad_astra.netherite_space_suit" : "info.ad_astra.space_suit")
+                    .withStyle(ChatFormatting.GRAY));
             tooltip.addAll(Math.min(1, tooltip.size()), lines);
             return;
         }
