@@ -29,6 +29,10 @@ jobs:
       - name: Build
         run: .github/scripts/build-project.sh ${{ matrix.project }}
 
+      - name: Smoke test in a real Fabric server
+        if: matrix.project == 'fabric'
+        run: .github/scripts/fabric-smoke.sh fabric
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
