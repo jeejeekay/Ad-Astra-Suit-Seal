@@ -9,13 +9,15 @@ set -uo pipefail
 dir="$(cd "$1" && pwd)"
 here="$(cd "$(dirname "$0")/.." && pwd)"
 prop() { grep -E "^$1=" "$dir/gradle.properties" | head -1 | cut -d= -f2- | tr -d '\r'; }
-mc=$(prop minecraft_version); loader=$(prop loader_version); fapi=$(prop fabric_api_version); aa=$(prop ad_astra_modrinth_id)
+mc=$(prop minecraft_version); fapi=$(prop fabric_api_version); aa=$(prop ad_astra_modrinth_id)
 work="$(mktemp -d)"; mods="$work/mods"; mkdir -p "$mods"
 ua="jeejeekay/Ad-Astra-Suit-Seal smoke test"
 api() { curl -sfL -A "$ua" "https://api.modrinth.com/v2/$1"; }
 fail() { echo "::error title=fabric smoke test::$1"; exit 1; }
 
-echo "Minecraft $mc, Fabric Loader $loader, Fabric API $fapi"
+loader=$(curl -sfL "https://meta.fabricmc.net/v2/versions/loader/$mc" | jq -r '[.[] | select(.loader.stable)][0].loader.version')
+[ -n "$loader" ] && [ "$loader" != null ] || fail "no Fabric Loader for $mc"
+echo "Minecraft $mc, Fabric Loader $loader (newest stable), Fabric API $fapi"
 
 # --- the built jar
 jar=$(ls "$dir"/build/libs/*.jar | grep -v -E -- '-(sources|dev|javadoc)\.jar$' | head -1)
@@ -24,27 +26,33 @@ cp "$jar" "$mods/"; echo "mod: $(basename "$jar")"
 
 # --- dependencies from Modrinth: Fabric API (the version we build against), Ad Astra (same), and whatever they
 # require, newest Fabric release for this Minecraft version when Modrinth names no exact version.
-declare -A seen
-fetch_version() { # version json on stdin → downloads the primary file, queues required deps
-  local v; v=$(cat)
-  local pid url name; pid=$(jq -r .project_id <<<"$v"); [ -n "${seen[$pid]:-}" ] && return; seen[$pid]=1
-  url=$(jq -r '(.files[] | select(.primary)).url // .files[0].url' <<<"$v"); name=$(jq -r '(.files[] | select(.primary)).filename // .files[0].filename' <<<"$v")
+q="loaders=%5B%22fabric%22%5D&game_versions=%5B%22$mc%22%5D"
+seen="$work/seen"; queue="$work/queue"; touch "$seen" "$queue"
+add_version() { # file holding one Modrinth version → download its main file once per project, queue its deps
+  local f="$1" pid url name
+  pid=$(jq -r '.project_id // empty' "$f"); [ -n "$pid" ] || { echo "::warning title=fabric smoke test::no Modrinth version in $(head -c 200 "$f")"; return; }
+  grep -qx "$pid" "$seen" && return; echo "$pid" >> "$seen"
+  url=$(jq -r '((.files[] | select(.primary)) // .files[0]).url' "$f"); name=$(jq -r '((.files[] | select(.primary)) // .files[0]).filename' "$f")
   curl -sfL -A "$ua" -o "$mods/$name" "$url" || fail "download failed: $url"
   echo "dep: $name"
-  jq -c '.dependencies[] | select(.dependency_type=="required")' <<<"$v" >> "$work/queue"
+  jq -c '.dependencies[] | select(.dependency_type=="required")' "$f" >> "$queue"
 }
-q="loaders=%5B%22fabric%22%5D&game_versions=%5B%22$mc%22%5D"
-api "project/fabric-api/version?$q" | jq --arg n "$fapi" 'map(select(.version_number==$n)) + . | .[0]' | fetch_version
-api "version/$aa" | fetch_version
-touch "$work/queue"; done_lines=0
-while [ "$(wc -l < "$work/queue")" -gt "$done_lines" ]; do
-  done_lines=$((done_lines+1)); d=$(sed -n "${done_lines}p" "$work/queue")
-  vid=$(jq -r '.version_id // empty' <<<"$d"); pid=$(jq -r '.project_id // empty' <<<"$d")
-  [ -n "$pid" ] && [ -n "${seen[$pid]:-}" ] && continue
-  if [ -n "$vid" ]; then api "version/$vid" | fetch_version
-  elif [ -n "$pid" ]; then api "project/$pid/version?$q" | jq 'map(select(.version_type=="release")) + . | .[0]' | fetch_version
-  fi
-done
+add_newest() { # Modrinth project id or slug → newest Fabric release for this Minecraft version
+  api "project/$1/version?$q" | jq 'map(select(.version_type=="release")) + . | .[0] // {}' > "$work/v.json"; add_version "$work/v.json"
+}
+drain_queue() {
+  local n=0 d vid pid
+  while [ "$(wc -l < "$queue")" -gt "$n" ]; do
+    n=$((n+1)); d=$(sed -n "${n}p" "$queue")
+    vid=$(jq -r '.version_id // empty' <<<"$d"); pid=$(jq -r '.project_id // empty' <<<"$d")
+    if [ -n "$pid" ] && grep -qx "$pid" "$seen"; then continue; fi
+    if [ -n "$vid" ]; then api "version/$vid" > "$work/v.json"; add_version "$work/v.json"
+    elif [ -n "$pid" ]; then add_newest "$pid"; fi
+  done
+}
+api "project/fabric-api/version?$q" | jq --arg n "$fapi" 'map(select(.version_number==$n)) + . | .[0]' > "$work/v.json"; add_version "$work/v.json"
+api "version/$aa" > "$work/v.json"; add_version "$work/v.json"
+drain_queue
 
 # --- the test mod (compiled against Fabric Loader, not shipped anywhere)
 curl -sfL -o "$work/loader.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-loader/$loader/fabric-loader-$loader.jar" || fail "no fabric-loader $loader"
@@ -55,25 +63,33 @@ cp "$here/smoke/fabric.mod.json" "$work/smoke-classes/"
 
 # --- server
 installer=$(curl -sfL https://meta.fabricmc.net/v2/versions/installer | jq -r '[.[] | select(.stable)][0].version')
-curl -sfL -o "$work/server.jar" "https://meta.fabricmc.net/v2/versions/loader/$mc/$loader/$installer/server/jar" || fail "no Fabric server launcher for $mc / $loader"
+curl -sfL -o "$work/fabric-server-launch.jar" "https://meta.fabricmc.net/v2/versions/loader/$mc/$loader/$installer/server/jar" || fail "no Fabric server launcher for $mc / $loader"
 echo "eula=true" > "$work/eula.txt"
 printf 'online-mode=false\nview-distance=4\nsimulation-distance=4\nspawn-animals=false\nspawn-monsters=false\n' > "$work/server.properties"
 log="$work/server.log"
-cd "$work"; mkfifo console
-java -Xmx2G -jar server.jar nogui < console > "$log" 2>&1 & pid=$!
-exec 3> console
-waitfor() { # pattern seconds
-  local t=0; until grep -q -E "$1" "$log"; do
-    kill -0 $pid 2>/dev/null || return 1; sleep 2; t=$((t+2)); [ $t -ge "$2" ] && return 1; done; }
+cd "$work"
 ok=1
-if waitfor 'Done \(' 900; then
-  touch smoke-go
-  waitfor 'SMOKE-(AUDIT-DONE|AUDIT-ERROR)' 300 || ok=0
-else
-  ok=0; echo "::error title=fabric smoke test::the server didn't finish starting"
-fi
-echo stop >&3; exec 3>&-
-( sleep 120; kill -9 $pid 2>/dev/null ) & wait $pid 2>/dev/null
+for attempt in 1 2 3; do
+  rm -f console smoke-go; mkfifo console; : > "$log"
+  java -Xmx2G -jar fabric-server-launch.jar nogui < console > "$log" 2>&1 & pid=$!
+  exec 3> console
+  waitfor() { # pattern seconds
+    local t=0; until grep -q -E "$1" "$log"; do
+      kill -0 $pid 2>/dev/null || return 1; sleep 2; t=$((t+2)); [ $t -ge "$2" ] && return 1; done; }
+  started=0
+  if waitfor 'Done \(' 900; then
+    started=1; touch smoke-go
+    waitfor 'SMOKE-(AUDIT-DONE|AUDIT-ERROR)' 300 || ok=0
+  fi
+  { echo stop >&3; } 2>/dev/null; exec 3>&-
+  ( sleep 120; kill -9 $pid 2>/dev/null ) & wait $pid 2>/dev/null
+  [ $started -eq 1 ] && break
+  # A mod Modrinth doesn't list as a dependency (e.g. Cloth Config for old Ad Astra): add what the loader asks for
+  missing=$(grep -o -E -- '- Install [A-Za-z0-9_.-]+' "$log" | awk '{print $3}' | sort -u)
+  [ -n "$missing" ] && [ $attempt -lt 3 ] || { ok=0; echo "::error title=fabric smoke test::the server didn't finish starting"; break; }
+  for m in $missing; do echo "adding $m, which the loader asked for"; add_newest "$m"; done
+  drain_queue
+done
 
 echo "----- server log -----"; cat "$log"; echo "----- end of server log -----"
 
