@@ -73,16 +73,19 @@ for attempt in 1 2 3; do
   rm -f console smoke-go; mkfifo console; : > "$log"
   java -Xmx2G -jar fabric-server-launch.jar nogui < console > "$log" 2>&1 & pid=$!
   exec 3> console
+  # The Fabric launcher may hand over to another Java process, so the log is watched, not the process id.
+  dead='Incompatible mods found|Mod resolution failed|Crash report saved|Exception in server tick loop|Failed to start the minecraft server|Error: Could not find or load main class'
   waitfor() { # pattern seconds
     local t=0; until grep -q -E "$1" "$log"; do
-      kill -0 $pid 2>/dev/null || return 1; sleep 2; t=$((t+2)); [ $t -ge "$2" ] && return 1; done; }
+      grep -q -E "$dead" "$log" && return 1; sleep 2; t=$((t+2)); [ $t -ge "$2" ] && return 1; done; }
   started=0
   if waitfor 'Done \(' 900; then
     started=1; touch smoke-go
     waitfor 'SMOKE-(AUDIT-DONE|AUDIT-ERROR)' 300 || ok=0
   fi
-  { echo stop >&3; } 2>/dev/null; exec 3>&-
-  ( sleep 120; kill -9 $pid 2>/dev/null ) & wait $pid 2>/dev/null
+  { echo stop >&3; } 2>/dev/null
+  t=0; while pgrep -f "$work|fabric-server-launch" >/dev/null && [ $t -lt 90 ]; do sleep 2; t=$((t+2)); done
+  pkill -9 -f "$work|fabric-server-launch" 2>/dev/null; exec 3>&-; wait 2>/dev/null
   [ $started -eq 1 ] && break
   # A mod Modrinth doesn't list as a dependency (e.g. Cloth Config for old Ad Astra): add what the loader asks for
   missing=$(grep -o -E -- '- Install [A-Za-z0-9_.-]+' "$log" | awk '{print $3}' | sort -u)
