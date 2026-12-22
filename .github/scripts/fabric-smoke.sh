@@ -6,6 +6,7 @@
 # server is up, and checks the grindstone mixin is in place.
 # Usage: fabric-smoke.sh <fabric project folder>
 set -uo pipefail
+trap "" PIPE   # writing "stop" to a server that already quit must not end the script
 dir="$(cd "$1" && pwd)"
 here="$(cd "$(dirname "$0")/.." && pwd)"
 prop() { grep -E "^$1=" "$dir/gradle.properties" | head -1 | cut -d= -f2- | tr -d '\r'; }
@@ -77,7 +78,7 @@ for attempt in 1 2 3; do
   dead='Incompatible mods found|Mod resolution failed|Crash report saved|Exception in server tick loop|Failed to start the minecraft server|Error: Could not find or load main class'
   waitfor() { # pattern seconds
     local t=0; until grep -q -E "$1" "$log"; do
-      grep -q -E "$dead" "$log" && return 1; sleep 2; t=$((t+2)); [ $t -ge "$2" ] && return 1; done; }
+      grep -q -E "$dead" "$log" && return 1; sleep 2; t=$((t+2)); [ $t -ge "$2" ] && return 1; done; return 0; }
   started=0
   if waitfor 'Done \(' 900; then
     started=1; touch smoke-go
@@ -85,7 +86,7 @@ for attempt in 1 2 3; do
   fi
   { echo stop >&3; } 2>/dev/null
   t=0; while pgrep -f "$work|fabric-server-launch" >/dev/null && [ $t -lt 90 ]; do sleep 2; t=$((t+2)); done
-  pkill -9 -f "$work|fabric-server-launch" 2>/dev/null; exec 3>&-; wait 2>/dev/null
+  kill -9 $pid 2>/dev/null; pkill -9 -f "$work|fabric-server-launch" 2>/dev/null; exec 3>&-; wait 2>/dev/null
   [ $started -eq 1 ] && break
   # A mod Modrinth doesn't list as a dependency (e.g. Cloth Config for old Ad Astra): add what the loader asks for
   missing=$(grep -o -E -- '- Install [A-Za-z0-9_.-]+' "$log" | awk '{print $3}' | sort -u)
